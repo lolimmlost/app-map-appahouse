@@ -150,3 +150,47 @@
 		font: -apple-system-body;
 	}
 } */
+
+/* ── Motion & surface tokens (ui-motion-guidelines, app tier) ─────────────── */
+
+/* One easing curve for all UI motion: soft ease-out. Becomes the default for
+   every transition-* utility; ease-in-out stays available for there-and-back. */
+@theme {
+    --ease-out-soft: cubic-bezier(0.22, 0.8, 0.2, 1);
+    --default-transition-timing-function: var(--ease-out-soft);
+}
+
+/* Faint paper grain so large flat surfaces don't read as dead fills.
+   Alpha is kept very low (light .05 / dark .035). */
+:root {
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1  0 0 0 0 .1  0 0 0 0 .12  0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.dark {
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@layer base {
+    html,
+    body {
+        overflow-x: clip;
+    }
+    body {
+        background-image: var(--grain);
+    }
+    ::selection {
+        background: var(--color-primary);
+        color: var(--color-primary-foreground);
+    }
+}
+
+/* Global reduced-motion kill switch — replaces per-animation opt-outs. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
