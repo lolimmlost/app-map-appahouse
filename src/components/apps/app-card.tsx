@@ -291,9 +291,9 @@ export function AppCard({
       <ContextMenuTrigger asChild>
         <Card
           className={cn(
-            "group relative gap-0 py-0 transition-[box-shadow,border-color,background-color] duration-200",
-            hasValidUrl && !selectionMode && "cursor-pointer hover:border-ring hover:bg-muted/40 hover:card-elevation-hover",
-            selectionMode && "cursor-pointer hover:border-ring hover:bg-muted/40 hover:card-elevation-hover",
+            "group relative gap-0 py-0 transition-[box-shadow,border-color,background-color,translate] duration-200",
+            hasValidUrl && !selectionMode && "cursor-pointer hover:border-ring hover:bg-muted/40 hover:card-elevation-hover hover:-translate-y-0.5",
+            selectionMode && "cursor-pointer hover:border-ring hover:bg-muted/40 hover:card-elevation-hover hover:-translate-y-0.5",
             !hasValidUrl && !selectionMode && "opacity-75",
             healthBarStyle === "border" && app.healthCheckEnabled && "border-2",
             borderClass,
