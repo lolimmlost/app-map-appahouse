@@ -72,7 +72,7 @@ export function UptimeChart({ data, days = 90, className }: UptimeChartProps) {
               <TooltipTrigger asChild>
                 <div
                   className={cn(
-                    "h-8 flex-1 rounded-sm transition-all hover:scale-110 cursor-pointer",
+                    "h-8 flex-1 rounded-sm transition-[scale,background-color] duration-150 hover:scale-110 cursor-pointer",
                     day.status === "unknown" ? "bg-muted-foreground/50" : getStatusColor(day.uptime)
                   )}
                   style={{ minWidth: "2px", maxWidth: "8px" }}

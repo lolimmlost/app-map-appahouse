@@ -22,8 +22,8 @@ export function ModeToggle() {
                     size="icon"
                     className="size-10 sm:size-8 rounded-full"
                 >
-                    <SunIcon className="dark:-rotate-90 h-5 w-5 sm:h-[1.2rem] sm:w-[1.2rem] rotate-0 scale-100 transition-all dark:scale-0" />
-                    <MoonIcon className="absolute h-5 w-5 sm:h-[1.2rem] sm:w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
+                    <SunIcon className="dark:-rotate-90 h-5 w-5 sm:h-[1.2rem] sm:w-[1.2rem] rotate-0 scale-100 transition-[rotate,scale] dark:scale-0" />
+                    <MoonIcon className="absolute h-5 w-5 sm:h-[1.2rem] sm:w-[1.2rem] rotate-90 scale-0 transition-[rotate,scale] dark:rotate-0 dark:scale-100" />
                     <span className="sr-only">Toggle theme</span>
                 </Button>
             </DropdownMenuTrigger>
