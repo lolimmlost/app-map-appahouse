@@ -328,9 +328,27 @@ export const getLocalSystemStats = createServerFn({ method: "GET" }).handler(
 );
 
 // Get stats from a Glances server
+// Takes an integration id, not a URL: the server looks up the signed-in user's own integration.
+// (It used to take any URL from the browser with no sign-in check, so anyone could make this
+// server fetch <url>/api/3/all on the LAN.)
 export const getGlancesStats = createServerFn({ method: "POST" }).handler(
-  async (ctx: { data: { url: string; apiKey?: string } }): Promise<SystemStats> => {
-    const { url, apiKey } = ctx.data;
+  async (ctx: { data: { integrationId: string } }): Promise<SystemStats> => {
+    const { getAuthenticatedSession } = await import("./auth-utils.server");
+    const { getDb } = await import("./get-db");
+    const { and, eq } = await import("drizzle-orm");
+    const { integrations } = await import("@/database/schema");
+
+    const session = await getAuthenticatedSession();
+    const db = await getDb();
+    const [integration] = await db
+      .select({ url: integrations.url, apiKey: integrations.apiKey })
+      .from(integrations)
+      .where(and(eq(integrations.id, String(ctx.data.integrationId)), eq(integrations.userId, session.user.id)))
+      .limit(1);
+    if (!integration) throw new Error("Integration not found");
+
+    const url = integration.url.replace(/\/+$/, "");
+    const apiKey = integration.apiKey || undefined;
 
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
