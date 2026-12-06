@@ -855,3 +855,64 @@ export const getHomeAssistantHistory = createServerFn({ method: "POST" }).handle
     return { times, series };
   }
 );
+
+// ============================================================================
+// OMNI-CHAT ENDPOINTS
+// ============================================================================
+// Omni-Chat's HTTP admin API (/api/admin). The admin token stays on this server:
+// the integration client adds it as X-Admin-Token.
+
+export type OmniChatSessionSummary = {
+  id: string;
+  siteId: string;
+  status: string;
+  messageCount: number;
+  createdAt: number;
+  lastActivity: number;
+  needsResponse: boolean;
+  lastMessage: { role: string; content: string; timestamp: number } | null;
+  visitor: { pageUrl: string; device: string; browser: string } | null;
+};
+
+export type OmniChatMessage = {
+  id: string;
+  role: "visitor" | "admin" | "ai" | "system";
+  content: string;
+  timestamp: number;
+  seen: boolean;
+};
+
+const OMNI_SESSION_ID = /^[A-Za-z0-9_-]{1,64}$/;
+const OMNI_MAX_REPLY = 2000;
+
+export const getOmniChatSessions = createServerFn({ method: "POST" }).handler(
+  async (ctx: { data: { integrationId: string } }): Promise<{ sessions: OmniChatSessionSummary[]; waiting: number }> => {
+    const { createAuthenticatedIntegrationClient } = await import("./integration-client.server");
+    const client = await createAuthenticatedIntegrationClient(ctx.data.integrationId, { timeout: 10000 });
+    return client.getOrThrow<{ sessions: OmniChatSessionSummary[]; waiting: number }>("/api/admin/sessions");
+  }
+);
+
+export const getOmniChatSession = createServerFn({ method: "POST" }).handler(
+  async (ctx: { data: { integrationId: string; sessionId: string } }): Promise<{ id: string; siteId: string; status: string; messages: OmniChatMessage[] }> => {
+    if (!OMNI_SESSION_ID.test(ctx.data.sessionId)) throw new Error("Invalid session");
+    const { createAuthenticatedIntegrationClient } = await import("./integration-client.server");
+    const client = await createAuthenticatedIntegrationClient(ctx.data.integrationId, { timeout: 10000 });
+    return client.getOrThrow(`/api/admin/sessions/${ctx.data.sessionId}`);
+  }
+);
+
+export const sendOmniChatReply = createServerFn({ method: "POST" }).handler(
+  async (ctx: { data: { integrationId: string; sessionId: string; content: string } }): Promise<{ message: OmniChatMessage }> => {
+    if (!OMNI_SESSION_ID.test(ctx.data.sessionId)) throw new Error("Invalid session");
+    const content = String(ctx.data.content ?? "").trim().slice(0, OMNI_MAX_REPLY);
+    if (!content) throw new Error("Empty message");
+    const { createAuthenticatedIntegrationClient } = await import("./integration-client.server");
+    const client = await createAuthenticatedIntegrationClient(ctx.data.integrationId, { timeout: 10000 });
+    const result = await client.post<{ message: OmniChatMessage }>(`/api/admin/sessions/${ctx.data.sessionId}/messages`, { content });
+    if (!result.success) {
+      throw new Error("error" in result ? result.error : "Reply failed");
+    }
+    return result.data;
+  }
+);

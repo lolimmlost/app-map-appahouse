@@ -23,6 +23,7 @@ export const INTEGRATION_TYPES = [
   "glances",
   "proxmox",
   "home_assistant",
+  "omni_chat",
 ] as const;
 
 export type IntegrationType = (typeof INTEGRATION_TYPES)[number];
