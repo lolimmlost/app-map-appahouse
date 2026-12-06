@@ -89,7 +89,7 @@ export function SystemStatsWidget({ widget, onEdit, onDelete, onResize }: System
     queryFn: async (): Promise<SystemStats> => {
       if (integration?.url) {
         // Use Glances for remote stats
-        return getGlancesStats({ data: { url: integration.url, apiKey: integration.apiKey || undefined } });
+        return getGlancesStats({ data: { integrationId: integration.id } });
       }
       // Use local stats
       return getLocalSystemStats();

@@ -16,7 +16,8 @@ export const getWidgets = createServerFn({ method: "GET" }).handler(async () => 
     where: eq(widgets.userId, session.user.id),
     orderBy: [asc(widgets.sortOrder)],
     with: {
-      integration: true,
+      // Never send integration secrets to the browser; server functions look them up by id.
+      integration: { columns: { apiKey: false, password: false, username: false } },
     },
   });
 
