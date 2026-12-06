@@ -18,6 +18,7 @@ export const widgetTypeEnum = pgEnum("widget_type", [
   "bookmarks",
   "notes",
   "home_assistant",
+  "omni_chat",
 ]);
 
 export type WidgetPosition = {

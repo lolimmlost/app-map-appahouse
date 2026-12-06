@@ -265,6 +265,14 @@ async function testIntegrationConnection(
         }
         break;
 
+      case "omni_chat":
+        // 200 with the open sessions when the admin token is right, 401 otherwise
+        testUrl = `${integration.url}/api/admin/sessions`;
+        if (integration.apiKey) {
+          headers["X-Admin-Token"] = integration.apiKey;
+        }
+        break;
+
       default:
         // Generic HTTP check
         break;

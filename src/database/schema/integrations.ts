@@ -14,6 +14,7 @@ export const integrationTypeEnum = pgEnum("integration_type", [
   "glances",
   "truenas",
   "home_assistant",
+  "omni_chat",
 ]);
 
 export const integrations = pgTable("integrations", {

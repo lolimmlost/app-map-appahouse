@@ -20,7 +20,7 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { Plus, Clock, Cloud, Activity, Bookmark, ExternalLink, StickyNote, Film, Tv, Music, Play, ChevronLeft, AlertCircle, Server, Container, Database, GripVertical, LayoutGrid, Columns, House } from "lucide-react";
+import { Plus, Clock, Cloud, Activity, Bookmark, ExternalLink, StickyNote, Film, Tv, Music, Play, ChevronLeft, AlertCircle, Server, Container, Database, GripVertical, LayoutGrid, Columns, House, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -44,6 +44,7 @@ import { SystemStatsWidget } from "./system-stats-widget";
 import { DockerWidget } from "./docker-widget";
 import { TrueNASWidget } from "./truenas-widget";
 import { HomeAssistantWidget } from "./home-assistant-widget";
+import { OmniChatWidget } from "./omni-chat-widget";
 import { WeatherWidget } from "./weather-widget";
 import { TopStatusBar } from "./top-status-bar";
 import { getWidgets, createWidget, deleteWidget, updateWidgetOrder, updateWidget } from "@/lib/server/widgets.server";
@@ -235,6 +236,14 @@ const WIDGET_TYPES = [
     icon: House,
     requiresIntegration: true,
     integrationType: "home_assistant",
+  },
+  {
+    type: "omni_chat" as const,
+    name: "Omni-Chat",
+    description: "Waiting website visitors & quick replies",
+    icon: MessageCircle,
+    requiresIntegration: true,
+    integrationType: "omni_chat",
   },
   {
     type: "bookmarks" as const,
@@ -454,6 +463,8 @@ export function WidgetGrid({ onEditWidget, reorderMode = false }: WidgetGridProp
         return <TrueNASWidget key={widget.id} {...commonProps} />;
       case "home_assistant":
         return <HomeAssistantWidget key={widget.id} {...commonProps} />;
+      case "omni_chat":
+        return <OmniChatWidget key={widget.id} {...commonProps} />;
       case "bookmarks":
         return <BookmarksWidget key={widget.id} {...commonProps} />;
       case "iframe":

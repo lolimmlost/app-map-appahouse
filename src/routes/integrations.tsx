@@ -27,6 +27,7 @@ import {
   ShieldOff,
   Info,
   House,
+  MessageCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -79,7 +80,8 @@ type IntegrationType =
   | "portainer"
   | "glances"
   | "truenas"
-  | "home_assistant";
+  | "home_assistant"
+  | "omni_chat";
 
 const integrationTypes: {
   value: IntegrationType;
@@ -155,6 +157,12 @@ const integrationTypes: {
     label: "Home Assistant",
     icon: <House className="h-4 w-4" />,
     description: "Sensor history & smart plugs",
+  },
+  {
+    value: "omni_chat",
+    label: "Omni-Chat",
+    icon: <MessageCircle className="h-4 w-4" />,
+    description: "Website live chat: waiting visitors & quick replies",
   },
 ];
 
@@ -315,6 +323,17 @@ const integrationHelp: Record<IntegrationType, {
       "Long-lived access tokens → Create token",
       "Copy the token (shown only once!)",
       "Read-only use: the widget only reads sensor history",
+    ],
+  },
+  omni_chat: {
+    urlPlaceholder: "http://192.168.1.100:3100",
+    urlHelp: "Omni-Chat server URL (the internal address works and skips the proxy)",
+    apiKeyPlaceholder: "Omni-Chat ADMIN_TOKEN",
+    apiKeyHelp: "The same admin token you sign in to the Omni-Chat dashboard with",
+    instructions: [
+      "Use the ADMIN_TOKEN from the Omni-Chat server's environment",
+      "The token stays on the App Map server; the browser never sees it",
+      "The widget lists waiting visitors and sends replies as you",
     ],
   },
 };

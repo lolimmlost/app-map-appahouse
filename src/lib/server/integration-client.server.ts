@@ -104,6 +104,12 @@ export class IntegrationClient extends HttpClient {
         }
         break;
 
+      case "omni_chat":
+        if (apiKey) {
+          headers["X-Admin-Token"] = apiKey;
+        }
+        break;
+
       case "jellyfin":
         if (apiKey) {
           // Modern Jellyfin auth - Authorization header with MediaBrowser format
