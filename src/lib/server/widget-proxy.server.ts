@@ -870,6 +870,9 @@ export type OmniChatSessionSummary = {
   createdAt: number;
   lastActivity: number;
   needsResponse: boolean;
+  /** Visitor still has the page open (older Omni-Chat servers don't send this) */
+  online?: boolean;
+  lastSeenAt?: number;
   lastMessage: { role: string; content: string; timestamp: number } | null;
   visitor: { pageUrl: string; device: string; browser: string } | null;
 };
