@@ -39,6 +39,11 @@ function timeAgo(ms: number) {
   return h < 24 ? `${h}h` : `${Math.round(h / 24)}d`;
 }
 
+// Visitor closed the page. Replies still reach them if they come back (Omni-Chat resumes the chat).
+function isGone(s: OmniChatSessionSummary) {
+  return s.online === false;
+}
+
 function pagePath(url?: string) {
   if (!url) return "";
   try {
@@ -154,10 +159,12 @@ export function OmniChatWidget({ widget, onEdit, onDelete, onResize }: OmniChatW
                 className="group flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left transition-[background-color] duration-150 hover:bg-muted active:scale-[0.99]"
               >
                 <span
-                  aria-hidden
+                  role="img"
+                  aria-label={isGone(s) ? "Visitor left" : s.needsResponse ? "Waiting for a reply" : "On the page"}
+                  title={isGone(s) ? "Visitor left" : s.needsResponse ? "Waiting for a reply" : "On the page"}
                   className={cn(
                     "h-2 w-2 shrink-0 rounded-full",
-                    s.needsResponse ? "bg-amber-500" : s.status === "waiting_ai" ? "bg-violet-500" : "bg-emerald-500"
+                    isGone(s) ? "border border-muted-foreground/60 bg-transparent" : s.needsResponse ? "bg-amber-500" : "bg-emerald-500"
                   )}
                 />
                 <span className="min-w-0 flex-1">
@@ -165,13 +172,15 @@ export function OmniChatWidget({ widget, onEdit, onDelete, onResize }: OmniChatW
                     <span className="truncate text-sm font-medium">{s.siteId}</span>
                     <span className="truncate text-xs text-muted-foreground">{pagePath(s.visitor?.pageUrl)}</span>
                   </span>
-                  <span className={cn("block truncate text-xs", s.needsResponse ? "text-foreground" : "text-muted-foreground")}>
+                  <span className={cn("block truncate text-xs", s.needsResponse && !isGone(s) ? "text-foreground" : "text-muted-foreground")}>
                     {s.lastMessage
                       ? `${s.lastMessage.role === "visitor" ? "" : s.lastMessage.role === "admin" ? "You: " : "AI: "}${s.lastMessage.content}`
                       : "No messages yet"}
                   </span>
                 </span>
-                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{timeAgo(s.lastActivity)}</span>
+                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                  {isGone(s) ? `left ${timeAgo(s.lastSeenAt ?? s.lastActivity)}` : timeAgo(s.lastActivity)}
+                </span>
                 <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5" />
               </button>
             </li>
@@ -213,6 +222,9 @@ function ConversationView({
         </Button>
         <span className="truncate text-sm font-medium">{session.siteId}</span>
         <span className="truncate text-xs text-muted-foreground">{pagePath(session.visitor?.pageUrl)}</span>
+        <span className={cn("ml-auto shrink-0 text-xs", isGone(session) ? "text-muted-foreground" : "text-emerald-600 dark:text-emerald-400")}>
+          {isGone(session) ? `Left ${timeAgo(session.lastSeenAt ?? session.lastActivity)} ago` : "On the page"}
+        </span>
       </div>
 
       <div className="max-h-64 min-h-24 space-y-1.5 overflow-y-auto pr-1" aria-live="polite">
