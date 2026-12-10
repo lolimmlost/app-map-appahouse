@@ -383,10 +383,8 @@ export const discoverServices = createServerFn({ method: "GET" }).handler(
     }
 
     // Scan the LAN for web UIs the integrations don't know about
-    const networks = (process.env.DISCOVERY_NETWORKS || "")
-      .split(",")
-      .map((n) => n.trim())
-      .filter(Boolean);
+    const { getServerEnv } = await import("@/env/server");
+    const networks = getServerEnv().DISCOVERY_NETWORKS;
     if (networks.length > 0) {
       try {
         const { scanNetwork, shortTitle } = await import("./network-scan.server");

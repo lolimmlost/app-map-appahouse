@@ -13,6 +13,13 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Added the missing `tests/setup.ts` and removed coverage thresholds that were
   never enforced.
 
+### Configuration
+- Server env vars are validated with a zod schema; a missing or invalid value
+  fails with a clear list of problems. Production refuses the placeholder
+  `BETTER_AUTH_SECRET`.
+- `docker-compose.yml` no longer defaults `BETTER_AUTH_SECRET`; Compose stops
+  with an error if it isn't set.
+
 ### Documentation
 - Added a **`docs/`** guide set: quick start, configuration reference, deployment
   (Docker / Compose / Coolify), Authentik SSO (admin UI + API), and an FAQ.

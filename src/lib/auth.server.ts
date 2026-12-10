@@ -5,24 +5,25 @@ import { genericOAuth } from "better-auth/plugins"
 
 import { db } from "@/database/db.server"
 import * as schema from "@/database/schema"
+import { getServerEnv } from "@/env/server"
 
 // Ensure this module is never imported on the client
 const _serverOnly = serverOnly$(true);
 
-// Parse trusted origins from environment variable (comma-separated)
+const env = getServerEnv();
+
+// Trusted origins come from TRUSTED_ORIGINS (comma-separated)
 // e.g. TRUSTED_ORIGINS=https://appmap.appahouse.com,http://localhost:4175
-const trustedOrigins = process.env.TRUSTED_ORIGINS
-    ? process.env.TRUSTED_ORIGINS.split(',').map(origin => origin.trim()).filter(Boolean)
-    : [];
+const trustedOrigins = env.TRUSTED_ORIGINS;
 
 // Optional Authentik (OIDC) SSO via Better Auth's genericOAuth plugin.
 // Enabled only when all three env vars are present, so email/password-only
 // deployments keep working without any Authentik config.
 // Redirect URI to register in Authentik (strict): ${BETTER_AUTH_URL}/api/auth/oauth2/callback/authentik
 const plugins: BetterAuthPlugin[] = [];
-const authentikClientId = process.env.AUTHENTIK_CLIENT_ID;
-const authentikClientSecret = process.env.AUTHENTIK_CLIENT_SECRET;
-const authentikDiscoveryUrl = process.env.AUTHENTIK_DISCOVERY_URL;
+const authentikClientId = env.AUTHENTIK_CLIENT_ID;
+const authentikClientSecret = env.AUTHENTIK_CLIENT_SECRET;
+const authentikDiscoveryUrl = env.AUTHENTIK_DISCOVERY_URL;
 if (authentikClientId && authentikClientSecret && authentikDiscoveryUrl) {
     plugins.push(
         genericOAuth({
@@ -40,8 +41,8 @@ if (authentikClientId && authentikClientSecret && authentikDiscoveryUrl) {
 }
 
 export const auth = betterAuth({
-    secret: process.env.BETTER_AUTH_SECRET!,
-    baseURL: process.env.BETTER_AUTH_URL || 'http://localhost:4175',
+    secret: env.BETTER_AUTH_SECRET,
+    baseURL: env.BETTER_AUTH_URL,
     trustedOrigins,
     database: drizzleAdapter(db, {
         provider: "pg",
