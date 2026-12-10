@@ -514,57 +514,59 @@ export const createStatusPage = createServerFn({ method: "POST" }).handler(
     }
 
     // Create the status page
-    const [newPage] = await db
-      .insert(statusPages)
-      .values({
-        title,
-        slug,
-        description,
-        userId: session.user.id,
-        isPublic: isPublic ?? true,
-        password: password || null,
-        branding: branding || {},
-        displayOptions: displayOptions || {},
-      })
-      .returning();
+    return db.transaction(async (tx) => {
+      const [newPage] = await tx
+        .insert(statusPages)
+        .values({
+          title,
+          slug,
+          description,
+          userId: session.user.id,
+          isPublic: isPublic ?? true,
+          password: password || null,
+          branding: branding || {},
+          displayOptions: displayOptions || {},
+        })
+        .returning();
 
-    // Add apps if provided
-    if (appIds?.length) {
-      log.debug("Creating status page with apps", { appIds });
+      // Add apps if provided
+      if (appIds?.length) {
+        log.debug("Creating status page with apps", { appIds });
 
-      // Verify apps belong to user
-      const userApps = await db.query.apps.findMany({
-        where: eq(apps.userId, session.user.id),
-      });
-      log.debug("User's apps found", { count: userApps.length });
+        // Verify apps belong to user
+        const userApps = await tx.query.apps.findMany({
+          where: eq(apps.userId, session.user.id),
+        });
+        log.debug("User's apps found", { count: userApps.length });
 
-      const validAppIds = userApps.map((a) => a.id);
-      const filteredAppIds = appIds.filter((id) => validAppIds.includes(id));
-      log.debug("Filtered valid appIds", { filteredAppIds });
+        const validAppIds = userApps.map((a) => a.id);
+        const filteredAppIds = appIds.filter((id) => validAppIds.includes(id));
+        log.debug("Filtered valid appIds", { filteredAppIds });
 
-      if (filteredAppIds.length === 0 && appIds.length > 0) {
-        throw new Error(`No valid apps found. Requested: ${appIds.join(", ")}`);
-      }
+        if (filteredAppIds.length === 0 && appIds.length > 0) {
+          throw new Error(`No valid apps found. Requested: ${appIds.join(", ")}`);
+        }
 
-      if (filteredAppIds.length > 0) {
-        log.debug("Inserting apps into status page", { pageId: newPage.id, appCount: filteredAppIds.length });
-        try {
-          await db.insert(statusPageApps).values(
-            filteredAppIds.map((appId, index) => ({
-              statusPageId: newPage.id,
-              appId,
-              sortOrder: index,
-            }))
-          );
-          log.debug("Successfully inserted apps into status page");
-        } catch (error) {
-          log.logError(error, "Error inserting apps into status page", { pageId: newPage.id });
-          throw new Error(`Failed to add apps to status page: ${error instanceof Error ? error.message : String(error)}`);
+        if (filteredAppIds.length > 0) {
+          log.debug("Inserting apps into status page", { pageId: newPage.id, appCount: filteredAppIds.length });
+          try {
+            await tx.insert(statusPageApps).values(
+              filteredAppIds.map((appId, index) => ({
+                statusPageId: newPage.id,
+                appId,
+                sortOrder: index,
+              }))
+            );
+            log.debug("Successfully inserted apps into status page");
+          } catch (error) {
+            log.logError(error, "Error inserting apps into status page", { pageId: newPage.id });
+            throw new Error(`Failed to add apps to status page: ${error instanceof Error ? error.message : String(error)}`);
+          }
         }
       }
-    }
 
-    return newPage;
+      return newPage;
+    });
   }
 );
 
@@ -617,64 +619,66 @@ export const updateStatusPage = createServerFn({ method: "POST" }).handler(
       }
     }
 
-    const [updatedPage] = await db
-      .update(statusPages)
-      .set({
-        ...updateData,
-        ...(slug && { slug }),
-        updatedAt: new Date(),
-      })
-      .where(and(eq(statusPages.id, id), eq(statusPages.userId, session.user.id)))
-      .returning();
+    return db.transaction(async (tx) => {
+      const [updatedPage] = await tx
+        .update(statusPages)
+        .set({
+          ...updateData,
+          ...(slug && { slug }),
+          updatedAt: new Date(),
+        })
+        .where(and(eq(statusPages.id, id), eq(statusPages.userId, session.user.id)))
+        .returning();
 
-    if (!updatedPage) {
-      throw new Error("Status page not found");
-    }
-
-    // Update apps if appIds are provided
-    if (appIds !== undefined) {
-      log.debug("Updating status page apps", { pageId: id, appIds });
-
-      // Verify apps belong to user
-      const userApps = await db.query.apps.findMany({
-        where: eq(apps.userId, session.user.id),
-      });
-      log.debug("User's apps found for update", { count: userApps.length });
-
-      const validAppIds = userApps.map((a) => a.id);
-      const filteredAppIds = appIds.filter((appId) => validAppIds.includes(appId));
-      log.debug("Filtered valid appIds for update", { filteredAppIds });
-
-      if (filteredAppIds.length === 0 && appIds.length > 0) {
-        throw new Error(`No valid apps found. Requested: ${appIds.join(", ")}`);
+      if (!updatedPage) {
+        throw new Error("Status page not found");
       }
 
-      // Delete all existing app associations
-      log.debug("Deleting existing app associations", { pageId: id });
-      await db
-        .delete(statusPageApps)
-        .where(eq(statusPageApps.statusPageId, id));
+      // Update apps if appIds are provided
+      if (appIds !== undefined) {
+        log.debug("Updating status page apps", { pageId: id, appIds });
 
-      // Add new app associations
-      if (filteredAppIds.length > 0) {
-        log.debug("Inserting new app associations", { pageId: id, appCount: filteredAppIds.length });
-        try {
-          await db.insert(statusPageApps).values(
-            filteredAppIds.map((appId, index) => ({
-              statusPageId: id,
-              appId,
-              sortOrder: index,
-            }))
-          );
-          log.debug("Successfully inserted apps into status page");
-        } catch (error) {
-          log.logError(error, "Error inserting apps into status page", { pageId: id });
-          throw new Error(`Failed to add apps to status page: ${error instanceof Error ? error.message : String(error)}`);
+        // Verify apps belong to user
+        const userApps = await tx.query.apps.findMany({
+          where: eq(apps.userId, session.user.id),
+        });
+        log.debug("User's apps found for update", { count: userApps.length });
+
+        const validAppIds = userApps.map((a) => a.id);
+        const filteredAppIds = appIds.filter((appId) => validAppIds.includes(appId));
+        log.debug("Filtered valid appIds for update", { filteredAppIds });
+
+        if (filteredAppIds.length === 0 && appIds.length > 0) {
+          throw new Error(`No valid apps found. Requested: ${appIds.join(", ")}`);
+        }
+
+        // Delete all existing app associations
+        log.debug("Deleting existing app associations", { pageId: id });
+        await tx
+          .delete(statusPageApps)
+          .where(eq(statusPageApps.statusPageId, id));
+
+        // Add new app associations
+        if (filteredAppIds.length > 0) {
+          log.debug("Inserting new app associations", { pageId: id, appCount: filteredAppIds.length });
+          try {
+            await tx.insert(statusPageApps).values(
+              filteredAppIds.map((appId, index) => ({
+                statusPageId: id,
+                appId,
+                sortOrder: index,
+              }))
+            );
+            log.debug("Successfully inserted apps into status page");
+          } catch (error) {
+            log.logError(error, "Error inserting apps into status page", { pageId: id });
+            throw new Error(`Failed to add apps to status page: ${error instanceof Error ? error.message : String(error)}`);
+          }
         }
       }
-    }
 
-    return updatedPage;
+      return updatedPage;
+    });
   }
 );
 

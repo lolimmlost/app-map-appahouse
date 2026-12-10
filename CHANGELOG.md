@@ -13,6 +13,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Added the missing `tests/setup.ts` and removed coverage thresholds that were
   never enforced.
 
+### Data integrity
+- Creating or updating an app with tags, bulk tag updates, and creating or
+  updating a status page with its apps now run in one transaction, so a failed
+  step no longer leaves an app without its tags or an empty status page.
+
 ### Documentation
 - Added a **`docs/`** guide set: quick start, configuration reference, deployment
   (Docker / Compose / Coolify), Authentik SSO (admin UI + API), and an FAQ.
