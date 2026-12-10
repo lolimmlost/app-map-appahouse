@@ -6,6 +6,13 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### CI
+- Added a CI workflow: typecheck and Biome (blocking only new errors against
+  a committed baseline), unit tests, build, dependency audit (not blocking yet)
+  and a gitleaks secret scan.
+- Added the missing `tests/setup.ts` and removed coverage thresholds that were
+  never enforced.
+
 ### Documentation
 - Added a **`docs/`** guide set: quick start, configuration reference, deployment
   (Docker / Compose / Coolify), Authentik SSO (admin UI + API), and an FAQ.

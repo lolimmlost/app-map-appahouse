@@ -51,15 +51,9 @@ export default defineConfig({
         "node_modules",
         "tests",
       ],
-      // Coverage thresholds for critical paths
-      thresholds: {
-        global: {
-          statements: 60,
-          branches: 50,
-          functions: 60,
-          lines: 60,
-        },
-      },
+      // No thresholds yet: coverage is about 1% with unit tests only. The old
+      // "global" block was never enforced (vitest reads unknown keys as file
+      // globs). Add real thresholds once integration tests exist.
     },
 
     // Reporter configuration

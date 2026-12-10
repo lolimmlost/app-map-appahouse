@@ -38,6 +38,13 @@ npm test           # unit + integration (Vitest)
 npm run test:e2e   # end-to-end (Playwright) — when your change affects flows
 ```
 
+CI (`.github/workflows/ci.yml`) runs typecheck, Biome, unit tests, a build,
+a dependency audit and a secret scan on every PR. The codebase still has
+existing tsc and Biome errors, so those two steps fail only when a file gets
+**more** errors than `scripts/ci/tsc-baseline.json` or
+`scripts/ci/biome-baseline.json` allows. When you fix errors, lock in the
+lower count with `node scripts/ci/check-baseline.mjs tsc --update` (or `biome`).
+
 ## Opening the PR
 
 - Fill out the [pull request template](./.github/PULL_REQUEST_TEMPLATE.md).
