@@ -19,6 +19,7 @@
 
 import { createFileRoute } from "@tanstack/react-router";
 import { serverLogger } from "@/lib/server/logger";
+import { APP_VERSION } from "@/lib/version";
 
 const log = serverLogger.child({ module: "api-v1" });
 
@@ -38,7 +39,7 @@ async function handleApiRequest(request: Request, splat: string): Promise<Respon
   if (pathParts[0] === "status" && method === "GET") {
     return jsonResponse({
       status: "ok",
-      version: "1.0.0",
+      version: APP_VERSION,
       timestamp: new Date().toISOString(),
       endpoints: [
         "GET /api/v1/apps",
@@ -105,14 +106,14 @@ async function handleApiRequest(request: Request, splat: string): Promise<Respon
     });
   } catch (error) {
     const responseTime = Date.now() - startTime;
-    const errorMessage = error instanceof Error ? error.message : "Internal server error";
 
     log.logError(error, "API request error", { endpoint: `/api/v1/${splat}`, method });
     logApiRequest(apiKeyId, `/api/v1/${splat}`, method, 500, responseTime, request).catch((err) =>
       log.logError(err, "Failed to log API request")
     );
 
-    return errorResponse(errorMessage, 500, "INTERNAL_ERROR");
+    // The full error is in the log above. Don't send its text to the caller.
+    return errorResponse("Internal server error", 500, "INTERNAL_ERROR");
   }
 }
 

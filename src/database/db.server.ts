@@ -3,6 +3,7 @@ import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool, type PoolClient } from "pg";
 import * as schema from "./schema";
 import { serverLogger } from "@/lib/server/logger";
+import { onShutdown } from "@/lib/server/shutdown";
 import { getServerEnv } from "@/env/server";
 
 // Create a child logger for database module
@@ -188,3 +189,6 @@ export async function closeDatabaseConnection(): Promise<void> {
     );
   }
 }
+
+// Close the pool once the server has finished its in-flight requests.
+onShutdown(closeDatabaseConnection);
