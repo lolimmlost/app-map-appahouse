@@ -28,8 +28,12 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Alerts
 - Alert rules now run after each stored health check, so status change,
   consecutive failure and response time alerts fire and send their
-  notifications. Health checks still run only while the dashboard is open, so
-  alerts do too until checks run on the server.
+  notifications.
+- Health checks now run on the server: every enabled app is checked about once
+  per its TTL whether or not anyone has the dashboard open, so uptime history,
+  alerts and status pages no longer have gaps. Set `HEALTH_RUNNER_ENABLED=false`
+  to turn this off. Checks of one app that overlap (two tabs, or a tab and the
+  server) now share one request.
 - A forced health refresh no longer clears the cached result first, so it keeps
   the previous status and failure count that alerts compare against.
 

@@ -50,4 +50,16 @@ describe("parseServerEnv", () => {
         ).toThrow(/placeholder/)
         expect(() => parseServerEnv(placeholder)).not.toThrow()
     })
+
+    it("runs the health check runner unless it is set to false", () => {
+        expect(parseServerEnv(valid).HEALTH_RUNNER_ENABLED).toBe(true)
+        expect(
+            parseServerEnv({ ...valid, HEALTH_RUNNER_ENABLED: "true" })
+                .HEALTH_RUNNER_ENABLED
+        ).toBe(true)
+        expect(
+            parseServerEnv({ ...valid, HEALTH_RUNNER_ENABLED: " False " })
+                .HEALTH_RUNNER_ENABLED
+        ).toBe(false)
+    })
 })

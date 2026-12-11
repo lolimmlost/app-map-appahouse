@@ -44,7 +44,11 @@ export const serverEnvSchema = z
         AUTHENTIK_CLIENT_ID: optional,
         AUTHENTIK_CLIENT_SECRET: optional,
         AUTHENTIK_DISCOVERY_URL: optional,
-        DISCOVERY_NETWORKS: csv
+        DISCOVERY_NETWORKS: csv,
+        HEALTH_RUNNER_ENABLED: z
+            .string()
+            .optional()
+            .transform((value) => value?.trim().toLowerCase() !== "false")
     })
     .superRefine((env, ctx) => {
         if (

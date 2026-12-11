@@ -18,7 +18,10 @@ const config = defineConfig({
         tanstackStart(),
         nitroV2Plugin({
             preset: "node-server",
-            plugins: ["./server/plugins/shutdown.ts"]
+            plugins: [
+                "./server/plugins/shutdown.ts",
+                "./server/plugins/startup.ts"
+            ]
         }),
         viteReact(),
         devtoolsJson()

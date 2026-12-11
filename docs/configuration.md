@@ -22,6 +22,7 @@ from old compose files.
 | `AUTHENTIK_DISCOVERY_URL` | SSO | runtime | `https://<authentik-host>/application/o/<app-slug>/.well-known/openid-configuration`. |
 | `VITE_AUTHENTIK_ENABLED` | SSO | **build** | Set to `"true"` to render the "Sign in with Authentik" button. Inlined at build time — see the warning below. |
 | `DISCOVERY_NETWORKS` | — | runtime | Comma-separated IPv4 CIDRs or IPs (between /22 and /32) that **Discover Services** scans for web UIs, e.g. `10.0.0.0/24`. Unset = no LAN scan. The server must be able to reach these hosts (on Docker, the default bridge network can). |
+| `HEALTH_RUNNER_ENABLED` | — | runtime | The server checks every app that has health checks on, about once per the app's TTL, even when no one has the dashboard open. Set to `"false"` to turn that off, so checks only run while the dashboard is open. If you run more than one instance, only one runs the checks at a time. |
 | `PORT` | — | runtime | Port the production server listens on. Defaults to `3000`. |
 | `NODE_ENV` | — | runtime | `production` in deployed environments; set automatically in most hosts. |
 
