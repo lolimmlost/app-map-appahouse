@@ -2,6 +2,8 @@ import { serverOnly$ } from "vite-env-only/macros";
 import { betterAuth, type BetterAuthPlugin } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
 import { genericOAuth } from "better-auth/plugins"
+import { APIError, createAuthMiddleware } from "better-auth/api"
+import { count } from "drizzle-orm"
 
 import { db } from "@/database/db.server"
 import * as schema from "@/database/schema"
@@ -51,6 +53,22 @@ export const auth = betterAuth({
     }),
     emailAndPassword: {
         enabled: true
+    },
+    hooks: {
+        // Email/password sign-up is open only until the first account exists,
+        // unless ALLOW_SIGNUP=true. Read at request time so the first account
+        // can still be created on a fresh install.
+        before: createAuthMiddleware(async (ctx) => {
+            if (ctx.path !== "/sign-up/email" || env.ALLOW_SIGNUP) return
+            const [{ value: userCount }] = await db
+                .select({ value: count() })
+                .from(schema.users)
+            if (userCount > 0) {
+                throw new APIError("FORBIDDEN", {
+                    message: "Sign-up is closed on this instance"
+                })
+            }
+        })
     },
     plugins
 })
