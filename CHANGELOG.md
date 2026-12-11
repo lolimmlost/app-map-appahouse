@@ -6,6 +6,20 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Design
+- New look: the AppaHouse glass design shared with aidj. Panels, widgets and
+  the app table are frosted glass over a soft violet and cyan glow; menus,
+  dialogs and sheets float as glass; buttons, chips, tabs and nav items are
+  pills; the selected view, tab or chip is a solid pill.
+- The header is a frosted bar and now shows which page you are on.
+- Type: Inter for text, Plus Jakarta Sans for titles, JetBrains Mono for
+  numbers, ports and labels, bundled with the app.
+- The default theme preset is now "AppaHouse": aidj's neutrals with a cyan
+  accent. Other presets and custom colours still work.
+- Motion: one soft easing curve, press feedback on buttons, a small lift on
+  clickable cards, and reduced motion respected everywhere.
+- See `docs/design.md` for the rules.
+
 ### Database migrations
 - The Docker image now applies database migrations when it starts, before the
   server listens. A failed migration stops the container. Set

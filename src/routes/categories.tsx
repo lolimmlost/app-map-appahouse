@@ -222,7 +222,7 @@ function CategoriesPage() {
     return (
       <main className="container mx-auto flex flex-col items-center justify-center gap-6 p-6 min-h-[60vh]">
         <div className="text-center">
-          <h1 className="text-3xl font-bold mb-2">Categories & Tags</h1>
+          <h1 className="page-title mb-2">Categories & Tags</h1>
           <p className="text-sm text-muted-foreground">
             Sign in to manage categories and tags
           </p>
@@ -237,7 +237,7 @@ function CategoriesPage() {
   return (
     <main className="container mx-auto flex flex-col gap-6 p-6">
       <div>
-        <h1 className="text-2xl font-bold">Categories & Tags</h1>
+        <h1 className="page-title">Categories & Tags</h1>
         <p className="text-muted-foreground">Organize your apps with categories and tags</p>
       </div>
 
@@ -261,7 +261,7 @@ function CategoriesPage() {
                 {categories.map((category) => (
                   <div
                     key={category.id}
-                    className="flex items-center justify-between p-3 rounded-lg border bg-card"
+                    className="flex items-center justify-between p-3 rounded-xl glass-flat"
                   >
                     <div className="flex items-center gap-3">
                       <GripVertical className="h-4 w-4 text-muted-foreground cursor-grab" />
@@ -318,7 +318,7 @@ function CategoriesPage() {
                 {tags.map((tag) => (
                   <div
                     key={tag.id}
-                    className="flex items-center gap-2 px-3 py-1.5 rounded-full border bg-card"
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-full glass-flat"
                     style={tag.color ? { borderColor: tag.color } : undefined}
                   >
                     <div

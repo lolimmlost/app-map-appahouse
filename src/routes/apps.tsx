@@ -446,7 +446,7 @@ function AppsPage() {
     return (
       <main className="container mx-auto flex flex-col items-center justify-center gap-6 p-6 min-h-[60vh]">
         <div className="text-center">
-          <h1 className="text-3xl font-bold mb-2">Apps</h1>
+          <h1 className="page-title mb-2">Apps</h1>
           <p className="text-sm text-muted-foreground">Sign in to manage your apps</p>
         </div>
       </main>
@@ -461,7 +461,7 @@ function AppsPage() {
     <main className="container mx-auto flex flex-col gap-6 p-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Apps</h1>
+          <h1 className="page-title">Apps</h1>
           <p className="text-muted-foreground">Manage all your apps in one place</p>
         </div>
         <Link to="/">

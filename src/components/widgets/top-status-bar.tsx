@@ -198,7 +198,7 @@ export function TopStatusBar({ clockWidget, weatherWidget, className }: TopStatu
   return (
     <div
       className={cn(
-        "flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-1.5",
+        "flex items-center gap-3 rounded-full glass-surface px-3.5 py-1.5",
         className
       )}
     >

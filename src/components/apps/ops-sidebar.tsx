@@ -118,7 +118,7 @@ export function OpsSidebar({
   const fmtGB = (b: number) => `${(b / 1024 ** 3).toFixed(1)}G`;
 
   return (
-    <aside className="flex w-full lg:w-60 shrink-0 flex-col gap-5 rounded-lg border bg-card card-elevation p-3 text-sm">
+    <aside className="flex w-full lg:w-60 shrink-0 flex-col gap-5 rounded-2xl glass-surface p-3 text-sm">
       {/* Header */}
       <div className="flex items-start justify-between">
         <div className="min-w-0">
@@ -131,7 +131,7 @@ export function OpsSidebar({
         {onClose && (
           <button
             onClick={onClose}
-            className="lg:hidden rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="lg:hidden rounded-full p-1 text-muted-foreground hover:bg-foreground/[0.07] hover:text-foreground"
             title="Close"
           >
             <X className="h-4 w-4" />
@@ -142,7 +142,7 @@ export function OpsSidebar({
       {/* Fleet health */}
       <section className="space-y-2">
         <p className="panel-label">Fleet</p>
-        <div className="flex h-1.5 overflow-hidden rounded-full bg-muted">
+        <div className="flex h-1.5 overflow-hidden rounded-full bg-foreground/10">
           {fleetRows.map((r) =>
             fleet[r.key] > 0 ? (
               <span key={r.key} className={cn("h-full", r.seg)} style={{ width: `${(fleet[r.key] / total) * 100}%` }} />
@@ -157,8 +157,8 @@ export function OpsSidebar({
                 key={r.key}
                 onClick={() => onToggleStatus(r.key)}
                 className={cn(
-                  "flex items-center justify-between rounded-md px-1.5 py-0.5 text-xs transition-colors hover:bg-muted",
-                  active && "bg-muted"
+                  "flex items-center justify-between rounded-lg px-1.5 py-0.5 text-xs transition-colors hover:bg-foreground/[0.06]",
+                  active && "bg-primary/15 text-primary"
                 )}
               >
                 <span className="inline-flex items-center gap-1.5 text-muted-foreground">
@@ -201,8 +201,8 @@ export function OpsSidebar({
                   <button
                     onClick={() => onToggleHost(h.host)}
                     className={cn(
-                      "flex w-full items-center justify-between rounded-md px-1.5 py-1 text-xs transition-colors hover:bg-muted",
-                      active && "bg-muted"
+                      "flex w-full items-center justify-between rounded-lg px-1.5 py-1 text-xs transition-colors hover:bg-foreground/[0.06]",
+                      active && "bg-primary/15 text-primary"
                     )}
                   >
                     <span className="inline-flex min-w-0 items-center gap-1.5">
@@ -232,8 +232,8 @@ export function OpsSidebar({
                   <button
                     onClick={() => onToggleCategory(c.id)}
                     className={cn(
-                      "flex w-full items-center justify-between rounded-md px-1.5 py-1 text-xs transition-colors hover:bg-muted",
-                      active && "bg-muted"
+                      "flex w-full items-center justify-between rounded-lg px-1.5 py-1 text-xs transition-colors hover:bg-foreground/[0.06]",
+                      active && "bg-primary/15 text-primary"
                     )}
                   >
                     <span className="inline-flex min-w-0 items-center gap-1.5">

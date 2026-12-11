@@ -98,7 +98,7 @@ export function QuickLinksBar({
           <div
             key={app.id}
             className={cn(
-              "relative flex items-center gap-0.5 sm:gap-0.5 gap-1 rounded-md border bg-card p-1 sm:p-1 p-1.5 overflow-hidden snap-start transition-colors hover:border-ring hover:bg-muted/40",
+              "relative flex items-center gap-0.5 sm:gap-0.5 gap-1 rounded-xl glass-flat p-1 sm:p-1 p-1.5 overflow-hidden snap-start transition-colors hover:border-primary/40 hover:bg-[var(--glass-flat-bg-hover)]",
               healthBarStyle === "border" && healthStatus && [
                 "border-2",
                 healthBorderColors[healthStatus]
@@ -109,7 +109,7 @@ export function QuickLinksBar({
             {healthBarStyle === "dot" && healthStatus && (
               <div
                 className={cn(
-                  "absolute -right-1 -top-1 h-2.5 w-2.5 sm:h-2.5 sm:w-2.5 h-3 w-3 rounded-full border border-background",
+                  "absolute right-1 top-1 h-2 w-2 rounded-full ring-2 ring-background",
                   healthColors[healthStatus]
                 )}
               />

@@ -257,8 +257,8 @@ export function AppTable({
     ));
 
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-card card-elevation">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2">
+    <div className="overflow-hidden rounded-2xl glass-surface">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-glass-border px-3 py-2">
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
@@ -276,7 +276,7 @@ export function AppTable({
       </div>
 
       <Table>
-        <TableHeader className="sticky top-0 z-10 bg-card [&_tr]:border-b [&_tr]:border-border">
+        <TableHeader className="sticky top-0 z-10 bg-[var(--glass-popover-bg)] backdrop-blur-xl [&_tr]:border-b [&_tr]:border-glass-border">
           <TableRow className="hover:bg-transparent">
             {selectionMode ? <TableHead className="w-8 pl-3" /> : null}
             <TableHead className="w-7 pl-3 pr-0" />
@@ -299,7 +299,7 @@ export function AppTable({
             group.name ? (
               <Fragment key={group.name}>
                 <TableRow className="hover:bg-transparent">
-                  <TableCell colSpan={colCount} className="bg-muted/40 py-1.5 pl-3">
+                  <TableCell colSpan={colCount} className="bg-foreground/[0.03] py-1.5 pl-3">
                     <span className="panel-label">
                       {group.name}
                       <span className="ml-2 font-mono normal-case tracking-normal text-muted-foreground/70">
@@ -450,7 +450,7 @@ function AppRow({
 
       <TableCell className="min-w-[10rem]">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="grid size-6 shrink-0 place-items-center rounded-md border border-border bg-muted text-[11px] text-muted-foreground overflow-hidden">
+          <span className="grid size-6 shrink-0 place-items-center rounded-lg glass-flat text-[11px] text-muted-foreground overflow-hidden">
             {app.icon ? (
               app.icon.startsWith("http")
                 ? <img src={app.icon} alt="" className="h-3.5 w-3.5 object-contain" />
@@ -483,7 +483,7 @@ function AppRow({
       ) : null}
 
       <TableCell className="hidden lg:table-cell">
-        <span className="rounded-md border border-border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wide text-muted-foreground">
+        <span className="rounded-full glass-flat px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide text-muted-foreground">
           {protocolLabels[app.healthCheckType ?? ""] ?? "—"}
         </span>
       </TableCell>
@@ -498,7 +498,7 @@ function AppRow({
       <TableCell className="hidden xl:table-cell">
         <div className="flex flex-nowrap items-center gap-1">
           {visibleTags.map((tag) => (
-            <span key={tag.id ?? tag.name} className="inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-border px-1.5 py-0.5 text-[10px] text-muted-foreground">
+            <span key={tag.id ?? tag.name} className="inline-flex items-center gap-1 whitespace-nowrap rounded-full glass-flat px-2 py-0.5 text-[10px] text-muted-foreground">
               <span className="inline-block h-1.5 w-1.5 rounded-full" style={{ backgroundColor: tag.color ?? "var(--color-muted-foreground)" }} />
               {tag.name}
             </span>

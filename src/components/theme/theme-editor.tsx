@@ -293,7 +293,7 @@ export function ThemeEditor() {
       <div className="space-y-2">
         {COLOR_GROUPS.map((group) => (
           <Collapsible key={group.name} defaultOpen={group.name === "Background"}>
-            <CollapsibleTrigger className="flex items-center justify-between w-full p-3 rounded-lg border bg-card hover:bg-accent/50 transition-colors">
+            <CollapsibleTrigger className="flex items-center justify-between w-full p-3 rounded-xl glass-flat hover:bg-[var(--glass-flat-bg-hover)] transition-colors">
               <span className="font-medium text-sm">{group.name}</span>
               <ChevronDown className="h-4 w-4 text-muted-foreground transition-transform [[data-state=open]_&]:rotate-180" />
             </CollapsibleTrigger>

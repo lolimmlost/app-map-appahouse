@@ -1,5 +1,6 @@
 import { useEffect } from "react"
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router"
+import { AppBackdrop } from "@/components/app-backdrop"
 import { Header } from "@/components/header"
 import { Providers } from "@/components/providers"
 import appCss from "../styles/styles.css?url"
@@ -320,6 +321,7 @@ function RootDocument() {
                 `}} />
 
                 <Providers>
+                    <AppBackdrop />
                     <Header />
 
                     <Outlet />

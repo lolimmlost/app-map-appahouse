@@ -56,7 +56,7 @@ export function StatusPageCard({
 
   return (
     <>
-      <Card className="hover:border-ring hover:card-elevation-hover hover:-translate-y-0.5 transition-[box-shadow,border-color,background-color,translate] duration-200">
+      <Card className="hover:border-primary/40 hover:shadow-[var(--glass-shadow-hover)] hover:-translate-y-0.5 transition-[box-shadow,border-color,background-color,translate] duration-200">
         <CardHeader className="pb-3">
           <div className="flex items-start justify-between">
             <div className="flex-1">

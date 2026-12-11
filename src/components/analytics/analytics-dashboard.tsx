@@ -132,7 +132,7 @@ export function HealthStatusHistory({
   };
 
   return (
-    <Card className="card-elevation">
+    <Card>
       <CardHeader className="bg-success/5 border-b border-border pb-3 pt-3 px-4">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
@@ -173,7 +173,7 @@ export function HealthStatusHistory({
               {filteredHistory.map((entry, index) => (
                 <div
                   key={`${entry.appId}-${entry.checkedAt}-${index}`}
-                  className="flex items-center gap-3 p-3 rounded-lg border bg-card hover:bg-muted/50 hover:card-elevation-hover hover:-translate-y-0.5 hover:border-ring transition-[box-shadow,border-color,background-color,translate] duration-200"
+                  className="flex items-center gap-3 p-3 rounded-xl glass-inset hover:bg-[var(--glass-flat-bg-hover)] hover:shadow-[var(--glass-shadow-hover)] hover:-translate-y-0.5 hover:border-primary/40 transition-[box-shadow,border-color,background-color,translate] duration-200"
                 >
                   <div className="flex-shrink-0">
                     {getStatusIcon(entry.status)}
@@ -268,7 +268,7 @@ export function UptimeStatistics({
   }
 
   return (
-    <Card className="card-elevation">
+    <Card>
       <CardHeader className="bg-info/5 border-b border-border pb-3 pt-3 px-4">
         <CardTitle className="flex items-center gap-2 text-base">
           <Shield className="h-4 w-4 text-info" />
@@ -511,7 +511,7 @@ export function ServiceReliabilityTable({
   };
 
   return (
-    <Card className="card-elevation">
+    <Card>
       <CardHeader className="bg-muted/30 border-b border-border pb-3 pt-3 px-4">
         <CardTitle className="flex items-center gap-2 text-base">
           <Server className="h-4 w-4 text-muted-foreground" />
@@ -535,7 +535,7 @@ export function ServiceReliabilityTable({
               {services.map((service) => (
                 <div
                   key={service.appId}
-                  className="p-4 rounded-lg border bg-card hover:bg-muted/50 hover:card-elevation-hover hover:-translate-y-0.5 hover:border-ring transition-[box-shadow,border-color,background-color,translate] duration-200"
+                  className="p-4 rounded-xl glass-inset hover:bg-[var(--glass-flat-bg-hover)] hover:shadow-[var(--glass-shadow-hover)] hover:-translate-y-0.5 hover:border-primary/40 transition-[box-shadow,border-color,background-color,translate] duration-200"
                 >
                   <div className="flex items-center gap-3 mb-3">
                     <div className="flex-shrink-0 h-10 w-10 rounded-lg bg-muted flex items-center justify-center">
@@ -634,7 +634,7 @@ export function EnhancedResponseTimeChart({
   }
 
   return (
-    <Card className="card-elevation">
+    <Card>
       <CardHeader className="bg-warning/5 border-b border-border pb-2 pt-3 px-4">
         <CardTitle className="flex items-center gap-2 text-base">
           <Zap className="h-4 w-4 text-warning" />
@@ -781,7 +781,7 @@ export function SlaSummaryCard({
   const isYearlyMet = yearlyUptime !== null && yearlyUptime >= targetSla;
 
   return (
-    <Card className="card-elevation overflow-hidden">
+    <Card className="overflow-hidden">
       <CardHeader className="bg-success/5 border-b border-border pb-3 pt-3 px-4">
         <CardTitle className="flex items-center gap-2 text-base">
           <Shield className="h-4 w-4 text-success" />

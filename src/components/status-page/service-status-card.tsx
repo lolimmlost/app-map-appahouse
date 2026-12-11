@@ -50,7 +50,7 @@ export function ServiceStatusCard({
     return (
       <div
         className={cn(
-          "flex items-center justify-between py-2 px-3 rounded-md bg-card/50 hover:bg-card transition-colors",
+          "flex items-center justify-between py-2 px-3 rounded-lg glass-inset hover:bg-[var(--glass-flat-bg-hover)] transition-colors",
           className
         )}
       >
@@ -67,7 +67,7 @@ export function ServiceStatusCard({
     return (
       <div
         className={cn(
-          "flex flex-col p-4 rounded-lg border bg-card card-elevation hover:border-ring hover:card-elevation-hover hover:-translate-y-0.5 transition-[box-shadow,border-color,background-color,translate] duration-200",
+          "flex flex-col p-4 rounded-2xl glass-surface hover:border-primary/40 hover:shadow-[var(--glass-shadow-hover)] hover:-translate-y-0.5 transition-[box-shadow,border-color,background-color,translate] duration-200",
           className
         )}
       >
@@ -122,7 +122,7 @@ export function ServiceStatusCard({
   return (
     <div
       className={cn(
-        "flex items-center justify-between p-4 rounded-lg border bg-card card-elevation hover:border-ring hover:card-elevation-hover hover:-translate-y-0.5 transition-[box-shadow,border-color,background-color,translate] duration-200",
+        "flex items-center justify-between p-4 rounded-2xl glass-surface hover:border-primary/40 hover:shadow-[var(--glass-shadow-hover)] hover:-translate-y-0.5 transition-[box-shadow,border-color,background-color,translate] duration-200",
         className
       )}
     >

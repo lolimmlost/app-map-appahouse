@@ -253,7 +253,7 @@ function ApiKeysPage() {
     return (
       <main className="container mx-auto flex flex-col items-center justify-center gap-6 p-4 sm:p-6 min-h-[60vh]">
         <div className="text-center">
-          <h1 className="text-3xl font-bold mb-2">API Keys</h1>
+          <h1 className="page-title mb-2">API Keys</h1>
           <p className="text-sm text-muted-foreground">
             Sign in to manage your API keys
           </p>
@@ -269,7 +269,7 @@ function ApiKeysPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">API Keys</h1>
+          <h1 className="page-title">API Keys</h1>
           <p className="text-muted-foreground text-sm sm:text-base">
             Manage API keys for external integrations (Home Assistant, Node-RED, etc.)
           </p>

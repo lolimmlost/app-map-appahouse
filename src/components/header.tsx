@@ -33,7 +33,7 @@ export function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-50 flex h-14 justify-between border-b bg-background/60 px-safe-or-4 backdrop-blur md:h-14 md:px-safe-or-6">
+    <header className="sticky top-0 z-50 flex h-14 justify-between border-b border-glass-border bg-[var(--glass-bg)] px-safe-or-4 backdrop-blur-[22px] backdrop-saturate-150 md:px-safe-or-6">
       <div className="flex items-center gap-4 md:gap-6">
         {/* Mobile hamburger menu */}
         <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
@@ -45,18 +45,19 @@ export function Header() {
           </SheetTrigger>
           <SheetContent side="left" className="w-[280px] sm:w-[320px]">
             <SheetHeader>
-              <SheetTitle className="flex items-center gap-2">
-                <Map className="h-5 w-5" />
+              <SheetTitle className="flex items-center gap-2 font-display text-lg font-extrabold tracking-tight">
+                <Map className="h-5 w-5 text-primary" />
                 App Map
               </SheetTitle>
             </SheetHeader>
-            <nav className="mt-6 flex flex-col gap-2">
+            <nav className="mt-6 flex flex-col gap-1 px-2">
               {navItems.map((item) => (
                 <Link
                   key={item.to}
                   to={item.to}
                   onClick={handleNavClick}
-                  className="flex items-center gap-3 rounded-lg px-4 py-3 text-base font-medium transition-colors hover:bg-accent hover:text-accent-foreground active:bg-accent"
+                  activeOptions={{ exact: item.to === "/" }}
+                  className="flex items-center gap-3 rounded-xl px-4 py-3 text-[15px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.06] hover:text-foreground data-[status=active]:bg-primary/15 data-[status=active]:text-primary"
                 >
                   <item.icon className="h-5 w-5" />
                   {item.label}
@@ -66,20 +67,26 @@ export function Header() {
           </SheetContent>
         </Sheet>
 
-        <Link to="/" className="flex items-center gap-2.5 font-semibold">
-          <Map className="h-5 w-5" />
-          <span className="hidden sm:inline">App Map</span>
+        <Link to="/" className="flex items-center gap-2.5">
+          <span className="grid size-8 place-items-center rounded-xl glass-flat text-primary">
+            <Map className="h-4 w-4" />
+          </span>
+          <span className="hidden font-display text-[17px] font-extrabold tracking-tight sm:inline">App Map</span>
           <AppaHouseMark className="hidden sm:block" />
         </Link>
 
         {/* Desktop nav - responsive: hidden on mobile, icons on md-lg, full labels on xl */}
         <nav className="hidden md:flex items-center gap-0.5 xl:gap-1">
           {navItems.map((item) => (
-            <Link key={item.to} to={item.to}>
-              <Button variant="ghost" size="sm" className="h-8 w-8 p-0 xl:h-9 xl:w-auto xl:px-3" title={item.label}>
-                <item.icon className="h-4 w-4 xl:mr-2" />
-                <span className="hidden xl:inline">{item.label}</span>
-              </Button>
+            <Link
+              key={item.to}
+              to={item.to}
+              title={item.label}
+              activeOptions={{ exact: item.to === "/" }}
+              className="inline-flex h-8 w-8 items-center justify-center gap-2 rounded-full text-[13px] font-medium text-muted-foreground transition-colors hover:bg-foreground/[0.07] hover:text-foreground data-[status=active]:bg-primary/15 data-[status=active]:text-primary xl:h-9 xl:w-auto xl:px-3.5"
+            >
+              <item.icon className="h-4 w-4" />
+              <span className="hidden xl:inline">{item.label}</span>
             </Link>
           ))}
         </nav>

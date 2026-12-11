@@ -22,7 +22,7 @@ export function StatCard({
   trendValue,
 }: StatCardProps) {
   return (
-    <Card className="overflow-hidden card-elevation">
+    <Card className="overflow-hidden">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-1.5 pt-3 px-4">
         <CardTitle className="panel-label">{title}</CardTitle>
         {icon && <div className="text-muted-foreground/70">{icon}</div>}
@@ -189,7 +189,7 @@ export function TopAppsList({
   };
 
   return (
-    <Card className="overflow-hidden card-elevation">
+    <Card className="overflow-hidden">
       <CardHeader className={cn("pb-2 pt-3 px-4 border-b border-border", getGradientClass())}>
         <div className="flex items-center gap-2">
           {getIcon()}
@@ -209,7 +209,7 @@ export function TopAppsList({
             {displayApps.map((app, index) => (
               <div
                 key={app.appId}
-                className="group flex items-center gap-2 p-2 rounded-md border hover:border-ring hover:bg-muted/50 transition-colors"
+                className="group flex items-center gap-2 p-2 rounded-md border hover:border-primary/40 hover:bg-muted/50 transition-colors"
               >
                 <span className="font-mono tabular-nums text-xs font-bold text-muted-foreground/60 w-5">
                   #{index + 1}

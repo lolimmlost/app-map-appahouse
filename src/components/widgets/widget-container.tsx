@@ -54,13 +54,14 @@ export function WidgetContainer({
 
   return (
     <div
+      data-slot="card"
       className={cn(
-        "group relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card card-elevation",
+        "group relative flex h-full flex-col overflow-hidden rounded-2xl glass-surface",
         className
       )}
     >
       {title && (
-        <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2">
+        <div className="flex items-center justify-between gap-2 border-b border-glass-border px-3 py-2">
           <div className="flex min-w-0 items-center gap-2 text-muted-foreground [&>svg]:h-3.5 [&>svg]:w-3.5">
             {icon}
             <span className="panel-label truncate">{title}</span>

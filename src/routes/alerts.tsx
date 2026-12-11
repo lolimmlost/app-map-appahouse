@@ -122,7 +122,7 @@ function AlertsPage() {
       <main className="container mx-auto flex flex-col items-center justify-center gap-6 p-6 min-h-[60vh]">
         <div className="text-center">
           <Bell className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-          <h1 className="text-3xl font-bold mb-2">Alerts</h1>
+          <h1 className="page-title mb-2">Alerts</h1>
           <p className="text-sm text-muted-foreground">
             Sign in to manage your alerts and notifications
           </p>
@@ -135,7 +135,7 @@ function AlertsPage() {
     <main className="container mx-auto flex flex-col gap-6 p-4 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Alerts</h1>
+          <h1 className="page-title">Alerts</h1>
           <p className="text-muted-foreground text-sm sm:text-base">
             Manage alert rules and notification preferences
           </p>

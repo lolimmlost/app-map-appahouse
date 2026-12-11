@@ -124,7 +124,7 @@ function StatusPagesPage() {
       <main className="container mx-auto flex flex-col items-center justify-center gap-6 p-6 min-h-[60vh]">
         <div className="text-center">
           <BarChart3 className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-          <h1 className="text-3xl font-bold mb-2">Status Pages</h1>
+          <h1 className="page-title mb-2">Status Pages</h1>
           <p className="text-muted-foreground mb-6">
             Create public status pages for your services
           </p>
@@ -143,7 +143,7 @@ function StatusPagesPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Status Pages</h1>
+          <h1 className="page-title">Status Pages</h1>
           <p className="text-muted-foreground">
             Create and manage public status pages for your services
           </p>

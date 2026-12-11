@@ -33,7 +33,7 @@ export function AccessTrendChart({
   }, [data]);
 
   return (
-    <Card className="card-elevation">
+    <Card>
       <CardHeader className="border-b border-border pb-2 pt-3 px-4">
         <CardTitle className="panel-label">{title}</CardTitle>
         <CardDescription className="text-xs">{description}</CardDescription>
@@ -99,7 +99,7 @@ export function UptimeTrendChart({
   }, [data]);
 
   return (
-    <Card className="card-elevation">
+    <Card>
       <CardHeader className="bg-success/5 border-b border-border pb-2 pt-3 px-4">
         <CardTitle className="panel-label">{title}</CardTitle>
         <CardDescription className="text-xs">{description}</CardDescription>
@@ -167,7 +167,7 @@ export function ResponseTimeChart({
   }, [data]);
 
   return (
-    <Card className="card-elevation">
+    <Card>
       <CardHeader className="bg-info/5 border-b border-border pb-2 pt-3 px-4">
         <CardTitle className="panel-label">{title}</CardTitle>
         <CardDescription className="text-xs">{description}</CardDescription>
@@ -239,7 +239,7 @@ export function MostUsedAppsChart({
 
   if (chartData.length === 0) {
     return (
-      <Card className="card-elevation">
+      <Card>
         <CardHeader className="border-b border-border pb-2 pt-3 px-4">
           <CardTitle className="panel-label">{title}</CardTitle>
           <CardDescription className="text-xs">{description}</CardDescription>
@@ -254,7 +254,7 @@ export function MostUsedAppsChart({
   }
 
   return (
-    <Card className="card-elevation">
+    <Card>
       <CardHeader className="border-b border-border pb-2 pt-3 px-4">
         <CardTitle className="panel-label">{title}</CardTitle>
         <CardDescription className="text-xs">{description}</CardDescription>
@@ -320,7 +320,7 @@ export function AppReliabilityChart({
 
   if (chartData.length === 0) {
     return (
-      <Card className="card-elevation">
+      <Card>
         <CardHeader className="border-b border-border pb-2 pt-3 px-4">
           <CardTitle className="panel-label">{title}</CardTitle>
           <CardDescription className="text-xs">{description}</CardDescription>
@@ -335,7 +335,7 @@ export function AppReliabilityChart({
   }
 
   return (
-    <Card className="card-elevation">
+    <Card>
       <CardHeader className="border-b border-border pb-2 pt-3 px-4">
         <CardTitle className="panel-label">{title}</CardTitle>
         <CardDescription className="text-xs">{description}</CardDescription>

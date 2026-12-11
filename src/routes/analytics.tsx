@@ -157,7 +157,7 @@ function AnalyticsPage() {
       <main className="container mx-auto flex flex-col items-center justify-center gap-6 p-6 min-h-[60vh]">
         <div className="text-center">
           <BarChart3 className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-          <h1 className="text-3xl font-bold mb-2">Analytics</h1>
+          <h1 className="page-title mb-2">Analytics</h1>
           <p className="text-sm text-muted-foreground mb-4">
             Sign in to view your app usage analytics
           </p>
@@ -169,13 +169,13 @@ function AnalyticsPage() {
   return (
     <main className="container mx-auto flex flex-col gap-4 p-4 sm:p-6">
       {/* Header */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-4 rounded-lg border bg-card card-elevation">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between p-4 rounded-2xl glass-surface">
         <div className="flex items-center gap-2">
           <div className="p-2 rounded-md bg-primary/10">
             <BarChart3 className="h-5 w-5 text-primary" />
           </div>
           <div>
-            <h1 className="text-xl font-bold">Analytics Dashboard</h1>
+            <h1 className="page-title">Analytics Dashboard</h1>
             <p className="text-muted-foreground text-xs">
               Track uptime, response times, and service reliability
             </p>

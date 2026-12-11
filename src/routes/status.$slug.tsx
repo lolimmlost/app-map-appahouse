@@ -165,7 +165,7 @@ function PublicStatusPage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
-          <h1 className="text-2xl font-bold mb-2">Status Page Not Found</h1>
+          <h1 className="page-title mb-2">Status Page Not Found</h1>
           <p className="text-muted-foreground mb-4">
             The status page you're looking for doesn't exist or is not publicly available.
           </p>
@@ -279,7 +279,7 @@ function PublicStatusPage() {
       }}
     >
       {/* Header */}
-      <header className="border-b bg-card/50 backdrop-blur-sm sticky top-0 z-10">
+      <header className="border-b border-glass-border bg-[var(--glass-bg)] backdrop-blur-[22px] backdrop-saturate-150 sticky top-0 z-10">
         <div className="container mx-auto px-4 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
@@ -291,7 +291,7 @@ function PublicStatusPage() {
                 />
               )}
               <div>
-                <h1 className="text-xl font-bold">{pageData.title}</h1>
+                <h1 className="page-title">{pageData.title}</h1>
                 {branding?.headerText && (
                   <p className="text-sm text-muted-foreground">{branding.headerText}</p>
                 )}
@@ -435,7 +435,7 @@ function PublicStatusPage() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t bg-card/50 mt-auto">
+      <footer className="border-t border-glass-border bg-[var(--glass-bg)] backdrop-blur-[22px] mt-auto">
         <div className="container mx-auto px-4 py-6">
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
             {branding?.footerText && <span>{branding.footerText}</span>}

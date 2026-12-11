@@ -38,7 +38,7 @@ export function LinkGroupSection({
       {/* Group label + menu */}
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button className="flex items-center gap-1 rounded-md border bg-card px-2 py-1 sm:py-0.5 text-xs font-semibold text-muted-foreground hover:bg-accent hover:text-accent-foreground transition-colors shrink-0">
+          <button className="flex items-center gap-1 rounded-full glass-flat px-2.5 py-1 sm:py-0.5 text-xs font-semibold text-muted-foreground hover:bg-[var(--glass-flat-bg-hover)] hover:text-foreground transition-colors shrink-0">
             {group.icon && (
               group.icon.startsWith("http") ? (
                 <img src={group.icon} alt="" className="h-3.5 w-3.5 object-contain" />
@@ -74,7 +74,7 @@ export function LinkGroupSection({
       {group.links.map((link) => (
         <div
           key={link.id}
-          className="group relative flex items-center gap-1 sm:gap-0.5 rounded-md border bg-card p-1 sm:p-1 overflow-hidden transition-colors hover:border-ring hover:bg-muted/40"
+          className="group relative flex items-center gap-1 sm:gap-0.5 rounded-xl glass-flat p-1 sm:p-1 overflow-hidden transition-colors hover:border-primary/40 hover:bg-[var(--glass-flat-bg-hover)]"
         >
           <Button
             variant="ghost"
@@ -101,7 +101,7 @@ export function LinkGroupSection({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
-                className="absolute right-0.5 top-0.5 opacity-0 group-hover:opacity-100 h-5 w-5 flex items-center justify-center rounded bg-background/80 transition-opacity"
+                className="absolute right-0.5 top-0.5 opacity-0 group-hover:opacity-100 h-5 w-5 flex items-center justify-center rounded-md bg-background/80 transition-opacity"
                 onClick={(e) => e.stopPropagation()}
               >
                 <MoreVertical className="h-3 w-3 text-muted-foreground" />

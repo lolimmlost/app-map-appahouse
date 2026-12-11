@@ -279,7 +279,7 @@ function DashboardPage() {
     return (
       <main className="container mx-auto flex flex-col items-center justify-center gap-6 p-6 min-h-[60vh]">
         <div className="text-center">
-          <h1 className="text-3xl font-bold mb-2">App Map</h1>
+          <h1 className="page-title mb-2">App Map</h1>
           <p className="text-muted-foreground mb-6">
             Your personal homelab dashboard
           </p>
@@ -305,19 +305,20 @@ function DashboardPage() {
       <div className="flex flex-col gap-2.5">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-bold">Dashboard</h1>
-            <p className="text-xs text-muted-foreground">
+            <p className="eyebrow">
               {apps.length} app{apps.length !== 1 ? "s" : ""} configured
             </p>
+            <h1 className="page-title mt-1">Dashboard</h1>
           </div>
         </div>
 
         <div className="flex items-center gap-1.5">
           {/* Sidebar toggle */}
           <Button
-            variant={sidebarOpen ? "secondary" : "outline"}
+            variant="outline"
             size="icon"
-            className="h-10 w-10 sm:h-9 sm:w-9"
+            aria-pressed={sidebarOpen}
+            className="h-10 w-10 sm:h-9 sm:w-9 aria-pressed:border-primary/40 aria-pressed:bg-primary/15 aria-pressed:text-primary"
             onClick={() => setSidebarOpen((o) => !o)}
             title={sidebarOpen ? "Hide console" : "Show console"}
           >
@@ -326,28 +327,35 @@ function DashboardPage() {
           </Button>
 
           {/* View toggle */}
-          <div className="flex items-center border rounded-md">
+          <div role="radiogroup" aria-label="View" className="flex items-center gap-0.5 rounded-full glass-flat p-0.5">
             <Button
-              variant={viewMode === "grid" ? "secondary" : "ghost"}
+              variant="ghost"
               size="icon"
-              className="rounded-r-none h-10 w-10 sm:h-9 sm:w-9"
+              role="radio"
+              aria-checked={viewMode === "grid"}
+              className="h-9 w-9 sm:h-8 sm:w-8 aria-checked:bg-foreground aria-checked:text-background aria-checked:hover:bg-foreground/90"
               onClick={() => setViewMode("grid")}
+              title="Grid view"
             >
               <LayoutGrid className="h-5 w-5 sm:h-4 sm:w-4" />
             </Button>
             <Button
-              variant={viewMode === "list" ? "secondary" : "ghost"}
+              variant="ghost"
               size="icon"
-              className="rounded-none border-x h-10 w-10 sm:h-9 sm:w-9"
+              role="radio"
+              aria-checked={viewMode === "list"}
+              className="h-9 w-9 sm:h-8 sm:w-8 aria-checked:bg-foreground aria-checked:text-background aria-checked:hover:bg-foreground/90"
               onClick={() => setViewMode("list")}
               title="List view"
             >
               <List className="h-5 w-5 sm:h-4 sm:w-4" />
             </Button>
             <Button
-              variant={viewMode === "table" ? "secondary" : "ghost"}
+              variant="ghost"
               size="icon"
-              className="rounded-l-none h-10 w-10 sm:h-9 sm:w-9"
+              role="radio"
+              aria-checked={viewMode === "table"}
+              className="h-9 w-9 sm:h-8 sm:w-8 aria-checked:bg-foreground aria-checked:text-background aria-checked:hover:bg-foreground/90"
               onClick={() => setViewMode("table")}
               title="Table view"
             >
@@ -612,9 +620,9 @@ function DashboardPage() {
 
 function FilterChip({ label, onClear, mono }: { label: string; onClear: () => void; mono?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/50 pl-2 pr-1 py-0.5 text-xs capitalize">
+    <span className="inline-flex items-center gap-1 rounded-full glass-flat pl-2.5 pr-1 py-0.5 text-xs capitalize">
       <span className={mono ? "font-mono normal-case" : undefined}>{label}</span>
-      <button onClick={onClear} className="rounded-sm p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground" title="Remove filter">
+      <button onClick={onClear} className="rounded-full p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground" title="Remove filter">
         <X className="h-3 w-3" />
       </button>
     </span>

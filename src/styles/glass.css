@@ -1,0 +1,136 @@
+/* ── AppaHouse glass design ────────────────────────────────────────────────
+   The look aidj shipped in its 1.6 glass release (src/styles.css and
+   docs/design/glass-ui-recipe.md in lolimmlost/aidj), adapted for a dense
+   ops dashboard. Same recipe as aidj so the apps read as one family:
+
+   - Surfaces: frosted cards over a soft two-colour glow fixed behind the app.
+     Light = milky white at 55 %, dark = a faint white tint at 6 %.
+   - Controls on a surface: "flat" glass (same tint, no blur), so blur never
+     stacks into a smear.
+   - Shape: cards 16 px (20 px for page panels), controls 12 px, buttons,
+     chips and tabs are pills. Popovers and dialogs float as glass too.
+   - Type: Inter body, Plus Jakarta Sans display (titles), JetBrains Mono for
+     numbers, ports and eyebrow labels.
+   - Selected chip / tab = solid foreground pill; everything else glass.
+
+   Every colour comes from the theme variables (background, foreground,
+   popover, primary), so the glass works with any theme preset.
+
+   Candidate for appahouse-kit's shared UI package: the tokens and utilities
+   in this file, the AppBackdrop glow and the header bar. */
+
+:root {
+    --glass-bg: color-mix(in oklch, var(--background) 55%, transparent);
+    --glass-border: color-mix(in oklch, var(--foreground) 9%, transparent);
+    --glass-shadow: 0 10px 30px rgb(20 22 40 / 0.08);
+    --glass-shadow-hover: 0 14px 38px rgb(20 22 40 / 0.13);
+    --glass-blur: blur(22px) saturate(150%);
+    --glass-flat-bg: color-mix(in oklch, var(--foreground) 6%, transparent);
+    --glass-flat-bg-hover: color-mix(in oklch, var(--foreground) 10%, transparent);
+    --glass-flat-border: color-mix(in oklch, var(--foreground) 12%, transparent);
+    --glass-inset-bg: color-mix(in oklch, var(--foreground) 4%, transparent);
+    --glass-popover-bg: color-mix(in oklch, var(--popover) 82%, transparent);
+    --glass-popover-shadow: 0 18px 50px rgb(20 22 40 / 0.16);
+    /* The two glow colours: aidj's brand violet and cyan. */
+    --glow-a: oklch(0.55 0.24 285);
+    --glow-b: oklch(0.7 0.13 200);
+    /* aidj's sheet curve: fast out, long settle. */
+    --ease-glass: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.dark {
+    --glass-bg: color-mix(in oklch, white 6%, transparent);
+    --glass-border: color-mix(in oklch, white 10%, transparent);
+    --glass-shadow: 0 16px 40px rgb(0 0 0 / 0.35);
+    --glass-shadow-hover: 0 20px 48px rgb(0 0 0 / 0.45);
+    --glass-flat-bg: color-mix(in oklch, white 6%, transparent);
+    --glass-flat-bg-hover: color-mix(in oklch, white 10%, transparent);
+    --glass-flat-border: color-mix(in oklch, white 11%, transparent);
+    --glass-inset-bg: color-mix(in oklch, white 3.5%, transparent);
+    --glass-popover-bg: color-mix(in oklch, var(--popover) 78%, transparent);
+    --glass-popover-shadow: 0 18px 50px rgb(0 0 0 / 0.5);
+}
+
+@theme inline {
+    --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", "Inter Variable", ui-sans-serif, system-ui,
+        sans-serif;
+    --font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --color-glass-border: var(--glass-border);
+    --ease-glass: var(--ease-glass);
+}
+
+/* Frosted card: the main surface for panels, widgets and tables. */
+@utility glass-surface {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-shadow);
+}
+
+/* Glass without the blur, for controls sitting on a surface or the page:
+   inputs, chips, link pills, segmented controls. */
+@utility glass-flat {
+    background: var(--glass-flat-bg);
+    border: 1px solid var(--glass-flat-border);
+}
+
+/* A panel inside a glass card (a card in a card): a faint tint, no blur,
+   no shadow. */
+@utility glass-inset {
+    background: var(--glass-inset-bg);
+    border: 1px solid var(--glass-border);
+}
+
+/* Menus, popovers, selects, tooltips, dialogs and sheets. */
+@utility glass-popover {
+    background: var(--glass-popover-bg);
+    border: 1px solid var(--glass-border);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+    backdrop-filter: blur(24px) saturate(160%);
+    box-shadow: var(--glass-popover-shadow);
+}
+
+/* Page title (26 px, aidj's glass page title) and its mono eyebrow line. */
+@utility page-title {
+    font-family: var(--font-display);
+    font-size: 1.625rem;
+    line-height: 2rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+}
+@utility eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-muted-foreground);
+}
+/* Section heading inside a page (17 px display bold). */
+@utility section-title {
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    line-height: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+/* Cards inside glass cards stay flat, or the blur stacks into a smear.
+   Unlayered on purpose so it beats the card's own utilities. */
+[data-slot="card"] [data-slot="card"] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: none;
+    background: var(--glass-inset-bg);
+}
+
+@layer base {
+    h1,
+    h2,
+    h3 {
+        font-family: var(--font-display);
+        letter-spacing: -0.015em;
+    }
+}
