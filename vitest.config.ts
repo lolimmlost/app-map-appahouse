@@ -1,8 +1,12 @@
 import { defineConfig } from "vitest/config";
+import { envOnlyMacros } from "vite-env-only";
 import viteTsConfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig({
   plugins: [
+    // Same macros as vite.config.ts, so tests can import server modules
+    // such as db.server.ts that use serverOnly$.
+    envOnlyMacros(),
     viteTsConfigPaths({
       projects: ["./tsconfig.json"],
     }),
