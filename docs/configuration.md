@@ -15,6 +15,7 @@ from old compose files.
 |---|---|---|---|
 | `DATABASE_URL` | ✅ | runtime | PostgreSQL connection string, e.g. `postgresql://user:pass@host:5432/db`. |
 | `BETTER_AUTH_SECRET` | ✅ | runtime (secret) | Signs and encrypts sessions. Use a long random value; **rotating it logs everyone out.** |
+| `INTEGRATION_ENCRYPTION_KEY` | — | runtime (secret) | Encrypts integration API keys and passwords in the database (AES-256-GCM), at least 32 characters. Unset = derived from `BETTER_AUTH_SECRET`. **Changing the key in use makes saved integration secrets unreadable**; re-enter them after a change. Existing plaintext values are encrypted on first start. |
 | `BETTER_AUTH_URL` | prod | runtime | Public origin used to build auth redirect/callback URLs, e.g. `https://appmap.example.com`. Falls back to `http://localhost:4175`. |
 | `TRUSTED_ORIGINS` | prod | runtime | Comma-separated origins allowed to make authenticated requests (LAN + public domain). e.g. `https://appmap.example.com,http://10.0.0.5:4175`. |
 | `AUTHENTIK_CLIENT_ID` | SSO | runtime | OAuth2 client ID from your Authentik provider. |

@@ -28,7 +28,7 @@ export const getAlertRules = createServerFn({ method: "GET" }).handler(async () 
     orderBy: [desc(alertRules.createdAt)],
     with: {
       app: true,
-      integration: true,
+      integration: { columns: { apiKey: false, password: false } }, // secrets stay on the server
     },
   });
 
@@ -282,7 +282,7 @@ export const getAlertHistory = createServerFn({ method: "POST" }).handler(
       limit,
       with: {
         app: true,
-        integration: true,
+        integration: { columns: { apiKey: false, password: false } }, // secrets stay on the server
         alertRule: true,
       },
     });

@@ -42,7 +42,8 @@ export const getIntegrations = createServerFn({ method: "GET" }).handler(
       orderBy: [asc(integrations.name)],
     });
 
-    return { integrations: result };
+    const { toClientIntegration } = await import("./integration-secrets.server");
+    return { integrations: result.map(toClientIntegration) };
   }, { operation: "getIntegrations" })
 );
 
@@ -67,7 +68,8 @@ export const getIntegration = createServerFn({ method: "GET" }).handler(
 
     if (!integration) throw new Error("Integration not found");
 
-    return { integration };
+    const { toClientIntegration } = await import("./integration-secrets.server");
+    return { integration: toClientIntegration(integration) };
   }, { operation: "getIntegration" })
 );
 
@@ -91,7 +93,8 @@ export const createIntegration = createServerFn({ method: "POST" }).handler(
       })
       .returning();
 
-    return newIntegration;
+    const { toClientIntegration } = await import("./integration-secrets.server");
+    return toClientIntegration(newIntegration);
   }, { operation: "createIntegration" })
 );
 
@@ -108,10 +111,15 @@ export const updateIntegration = createServerFn({ method: "POST" }).handler(
     const session = await getAuthenticatedSession();
     const db = await getDb();
 
+    // Secrets are never sent to the browser, so the edit form starts blank:
+    // a blank API key or password means "keep the current value".
+    const { apiKey, password, ...rest } = data;
     const [updatedIntegration] = await db
       .update(integrations)
       .set({
-        ...data,
+        ...rest,
+        ...(apiKey ? { apiKey } : {}),
+        ...(password ? { password } : {}),
         updatedAt: new Date(),
       })
       .where(and(eq(integrations.id, id), eq(integrations.userId, session.user.id)))
@@ -119,7 +127,8 @@ export const updateIntegration = createServerFn({ method: "POST" }).handler(
 
     if (!updatedIntegration) throw new Error("Integration not found");
 
-    return updatedIntegration;
+    const { toClientIntegration } = await import("./integration-secrets.server");
+    return toClientIntegration(updatedIntegration);
   }, { operation: "updateIntegration" })
 );
 
