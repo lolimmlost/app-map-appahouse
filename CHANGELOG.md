@@ -25,6 +25,14 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   updating a status page with its apps now run in one transaction, so a failed
   step no longer leaves an app without its tags or an empty status page.
 
+### Alerts
+- Alert rules now run after each stored health check, so status change,
+  consecutive failure and response time alerts fire and send their
+  notifications. Health checks still run only while the dashboard is open, so
+  alerts do too until checks run on the server.
+- A forced health refresh no longer clears the cached result first, so it keeps
+  the previous status and failure count that alerts compare against.
+
 ### Documentation
 - Added a **`docs/`** guide set: quick start, configuration reference, deployment
   (Docker / Compose / Coolify), Authentik SSO (admin UI + API), and an FAQ.
