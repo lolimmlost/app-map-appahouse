@@ -6,6 +6,33 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Health checks
+- Health checks now run on the server: every enabled app is checked about once
+  per its TTL whether or not anyone has the dashboard open, so uptime history,
+  alerts and status pages no longer have gaps. Set `HEALTH_RUNNER_ENABLED=false`
+  to turn this off. Checks of one app that overlap (two tabs, or a tab and the
+  server) now share one request.
+
+## [1.0.1] - 2026-12-11
+
+### Security
+- **Sign-up closes after the first account** ([GHSA-g95h-97mx-prwg](https://github.com/lolimmlost/app-map-appahouse/security/advisories/GHSA-g95h-97mx-prwg), high).
+  Email/password sign-up was open to anyone who could reach the instance.
+  Set `ALLOW_SIGNUP=true` to keep it open. The LAN scan in Discover Services
+  now runs only for instance admins (`ADMIN_EMAILS`, or the oldest account).
+- **Integration secrets are encrypted at rest and stay on the server**
+  ([GHSA-rgm4-ph4f-9x36](https://github.com/lolimmlost/app-map-appahouse/security/advisories/GHSA-rgm4-ph4f-9x36), medium).
+  API keys and passwords use AES-256-GCM, keyed by `INTEGRATION_ENCRYPTION_KEY`
+  (or derived from `BETTER_AUTH_SECRET`). Existing values are encrypted on the
+  first signed-in request. The browser gets `hasApiKey`/`hasPassword` flags;
+  leave a field blank on edit to keep the saved value. **Set
+  `INTEGRATION_ENCRYPTION_KEY` before upgrading** if you want a dedicated key:
+  changing the key in use later makes saved secrets unreadable.
+- **Server functions ignore owner and parent fields from the client**
+  ([GHSA-pc9g-7j32-xh67](https://github.com/lolimmlost/app-map-appahouse/security/advisories/GHSA-pc9g-7j32-xh67), medium).
+  Updates can no longer move a row to another account or attach apps to
+  another user's status page.
+
 ### CI
 - Added a CI workflow: typecheck and Biome (blocking only new errors against
   a committed baseline), unit tests, build, dependency audit (not blocking yet)
@@ -28,12 +55,8 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Alerts
 - Alert rules now run after each stored health check, so status change,
   consecutive failure and response time alerts fire and send their
-  notifications.
-- Health checks now run on the server: every enabled app is checked about once
-  per its TTL whether or not anyone has the dashboard open, so uptime history,
-  alerts and status pages no longer have gaps. Set `HEALTH_RUNNER_ENABLED=false`
-  to turn this off. Checks of one app that overlap (two tabs, or a tab and the
-  server) now share one request.
+  notifications. Health checks still run only while the dashboard is open, so
+  alerts do too until checks run on the server.
 - A forced health refresh no longer clears the cached result first, so it keeps
   the previous status and failure count that alerts compare against.
 
@@ -96,4 +119,6 @@ homelab.
 - Command palette, "What's new" changelog surface, light/dark + custom themes,
   and broad mobile-responsiveness work.
 
+[Unreleased]: https://github.com/lolimmlost/app-map-appahouse/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/lolimmlost/app-map-appahouse/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/lolimmlost/app-map-appahouse/releases/tag/v1.0.0
