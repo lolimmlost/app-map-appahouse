@@ -44,7 +44,16 @@ export const serverEnvSchema = z
         AUTHENTIK_CLIENT_ID: optional,
         AUTHENTIK_CLIENT_SECRET: optional,
         AUTHENTIK_DISCOVERY_URL: optional,
-        DISCOVERY_NETWORKS: csv
+        DISCOVERY_NETWORKS: csv,
+        // Email/password sign-up closes once the first account exists unless this is "true".
+        ALLOW_SIGNUP: z
+            .string()
+            .optional()
+            .transform((value) => value?.trim().toLowerCase() === "true"),
+        // Instance admins (may run the LAN scan). Unset = the oldest account.
+        ADMIN_EMAILS: csv.transform((emails) =>
+            emails.map((email) => email.toLowerCase())
+        )
     })
     .superRefine((env, ctx) => {
         if (

@@ -22,6 +22,8 @@ from old compose files.
 | `AUTHENTIK_DISCOVERY_URL` | SSO | runtime | `https://<authentik-host>/application/o/<app-slug>/.well-known/openid-configuration`. |
 | `VITE_AUTHENTIK_ENABLED` | SSO | **build** | Set to `"true"` to render the "Sign in with Authentik" button. Inlined at build time — see the warning below. |
 | `DISCOVERY_NETWORKS` | — | runtime | Comma-separated IPv4 CIDRs or IPs (between /22 and /32) that **Discover Services** scans for web UIs, e.g. `10.0.0.0/24`. Unset = no LAN scan. The server must be able to reach these hosts (on Docker, the default bridge network can). |
+| `ALLOW_SIGNUP` | — | runtime | Email/password sign-up is open only until the first account exists. Set to `"true"` to keep it open for everyone who can reach the instance. |
+| `ADMIN_EMAILS` | — | runtime | Comma-separated emails of instance admins. Only admins get the LAN scan in **Discover Services**. Unset = the oldest account is the admin. |
 | `PORT` | — | runtime | Port the production server listens on. Defaults to `3000`. |
 | `NODE_ENV` | — | runtime | `production` in deployed environments; set automatically in most hosts. |
 
