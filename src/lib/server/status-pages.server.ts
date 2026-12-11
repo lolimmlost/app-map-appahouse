@@ -597,7 +597,9 @@ export const updateStatusPage = createServerFn({ method: "POST" }).handler(
     const session = await getAuthenticatedSession();
     const db = await getDb();
 
-    const { id, slug, appIds, ...updateData } = ctx.data;
+    const { withoutServerFields } = await import("./client-data");
+    const { id, slug, appIds } = ctx.data;
+    const updateData = withoutServerFields(ctx.data, ["slug", "appIds", "accessToken"]);
 
     // Validate slug format if provided
     if (slug) {
@@ -838,7 +840,16 @@ export const updateStatusPageApp = createServerFn({ method: "POST" }).handler(
     const session = await getAuthenticatedSession();
     const db = await getDb();
 
-    const { id, ...updateData } = ctx.data;
+    const { pickFields } = await import("./client-data");
+    const { id } = ctx.data;
+    // Only display settings: statusPageId and appId must not change.
+    const updateData = pickFields(ctx.data, [
+      "displayName",
+      "publicDescription",
+      "groupName",
+      "visible",
+      "sortOrder",
+    ]);
 
     // Get the status page app entry
     const entry = await db.query.statusPageApps.findFirst({
