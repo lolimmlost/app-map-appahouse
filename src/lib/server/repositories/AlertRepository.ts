@@ -26,13 +26,13 @@ import type { Integration } from "@/database/schema/integrations";
 // Alert rule with relations
 export interface AlertRuleWithRelations extends AlertRule {
   app: App | null;
-  integration: Integration | null;
+  integration: Integration | Omit<Integration, "apiKey" | "password"> | null;
 }
 
 // Alert history with relations
 export interface AlertHistoryWithRelations extends AlertHistory {
   app: App | null;
-  integration: Integration | null;
+  integration: Omit<Integration, "apiKey" | "password"> | null;
   alertRule: AlertRule | null;
 }
 
@@ -58,7 +58,7 @@ export class AlertRepository {
       orderBy: [desc(alertRules.createdAt)],
       with: {
         app: true,
-        integration: true,
+        integration: { columns: { apiKey: false, password: false } },
       },
     });
   }
@@ -195,7 +195,7 @@ export class AlertRepository {
       limit: options?.limit ?? 50,
       with: {
         app: true,
-        integration: true,
+        integration: { columns: { apiKey: false, password: false } },
         alertRule: true,
       },
     });

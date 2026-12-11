@@ -1,6 +1,7 @@
 import { pgTable, text, boolean, timestamp, pgEnum } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { users } from "./auth";
+import { encryptedText } from "../types/encrypted-text";
 
 export const integrationTypeEnum = pgEnum("integration_type", [
   "uptime_kuma",
@@ -22,9 +23,10 @@ export const integrations = pgTable("integrations", {
   type: integrationTypeEnum("type").notNull(),
   name: text("name").notNull(),
   url: text("url").notNull(),
-  apiKey: text("api_key"),
+  // Encrypted at rest; never send to the client (see toClientIntegration).
+  apiKey: encryptedText("api_key"),
   username: text("username"),
-  password: text("password"),
+  password: encryptedText("password"),
   enabled: boolean("enabled").default(true),
   allowInsecure: boolean("allow_insecure").default(false),
   userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
