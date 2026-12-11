@@ -6,6 +6,13 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Health checks
+- Health checks now run on the server: every enabled app is checked about once
+  per its TTL whether or not anyone has the dashboard open, so uptime history,
+  alerts and status pages no longer have gaps. Set `HEALTH_RUNNER_ENABLED=false`
+  to turn this off. Checks of one app that overlap (two tabs, or a tab and the
+  server) now share one request.
+
 ## [1.0.1] - 2026-12-11
 
 ### Security

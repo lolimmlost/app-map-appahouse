@@ -25,6 +25,7 @@ from old compose files.
 | `DISCOVERY_NETWORKS` | — | runtime | Comma-separated IPv4 CIDRs or IPs (between /22 and /32) that **Discover Services** scans for web UIs, e.g. `10.0.0.0/24`. Unset = no LAN scan. The server must be able to reach these hosts (on Docker, the default bridge network can). |
 | `ALLOW_SIGNUP` | — | runtime | Email/password sign-up is open only until the first account exists. Set to `"true"` to keep it open for everyone who can reach the instance. |
 | `ADMIN_EMAILS` | — | runtime | Comma-separated emails of instance admins. Only admins get the LAN scan in **Discover Services**. Unset = the oldest account is the admin. |
+| `HEALTH_RUNNER_ENABLED` | — | runtime | The server checks every app that has health checks on, about once per the app's TTL, even when no one has the dashboard open. Set to `"false"` to turn that off, so checks only run while the dashboard is open. If you run more than one instance, only one runs the checks at a time. |
 | `PORT` | — | runtime | Port the production server listens on. Defaults to `3000`. |
 | `NODE_ENV` | — | runtime | `production` in deployed environments; set automatically in most hosts. |
 

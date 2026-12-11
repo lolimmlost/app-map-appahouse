@@ -12,6 +12,8 @@
  *    - Uses the `healthCache` table to store results per user/app
  *    - Leverages the centralized HttpClient for connection pooling and timeout handling
  *    - Triggered by `useHealthStatus` hook in the main app
+ *    - The server also checks every enabled app on its TTL in the background
+ *      (health-runner.server.ts), so the dashboard usually reads the cache
  *
  * 2. Status Page Monitoring (status-pages.server.ts):
  *    - Public status pages have their OWN health checking mechanism
@@ -34,21 +36,9 @@
  */
 
 import { createServerFn } from "@tanstack/react-start";
-import { serverLogger } from "./logger";
-import { performHealthCheck as httpClientHealthCheck } from "./http-client.server";
-
-// Create a child logger for health module
-const log = serverLogger.child({ module: "health" });
+import { healthCheckUrlFor, runAppHealthCheck } from "./health-check-core.server";
 
 export type HealthStatus = "online" | "offline" | "unknown" | "checking";
-
-// Local type to avoid importing from schema which pulls in drizzle-orm/pg-core
-type AppForHealthCheck = {
-  healthCheckUrl: string | null;
-  localUrl: string | null;
-  remoteUrl: string | null;
-  healthCheckType: "http" | "tcp" | "uptime_kuma" | null;
-};
 
 export type HealthCheckResult = {
   appId: string;
@@ -59,38 +49,6 @@ export type HealthCheckResult = {
   cached?: boolean; // Indicates if result came from cache
 };
 
-// Default request timeout for health checks
-const DEFAULT_HEALTH_CHECK_TIMEOUT = 5000;
-
-// Perform actual health check for an app using centralized HttpClient
-async function performHealthCheck(
-  app: AppForHealthCheck
-): Promise<{ online: boolean; responseTime?: number; error?: string }> {
-  const checkUrl = app.healthCheckUrl || app.localUrl || app.remoteUrl;
-
-  if (!checkUrl) {
-    return { online: false, error: "No URL configured for health check" };
-  }
-
-  switch (app.healthCheckType) {
-    case "http":
-    case "tcp":
-      // Use centralized HttpClient for health checks
-      // TCP checks use the same HTTP logic (attempt connection via HTTP HEAD)
-      return httpClientHealthCheck(checkUrl, {
-        timeout: DEFAULT_HEALTH_CHECK_TIMEOUT,
-        method: "HEAD",
-      });
-    case "uptime_kuma":
-      return { online: false, error: "Uptime Kuma integration not configured" };
-    default:
-      return httpClientHealthCheck(checkUrl, {
-        timeout: DEFAULT_HEALTH_CHECK_TIMEOUT,
-        method: "HEAD",
-      });
-  }
-}
-
 // Check health of a single app (with caching support)
 export const checkAppHealth = createServerFn({ method: "POST" }).handler(
   async (ctx: { data: { appId: string; forceRefresh?: boolean } }) => {
@@ -98,8 +56,7 @@ export const checkAppHealth = createServerFn({ method: "POST" }).handler(
     const { eq } = await import("drizzle-orm");
     const { getAuthenticatedSession } = await import("./auth-utils.server");
     const { apps } = await import("@/database/schema/apps");
-    const { getCachedHealthResult, cacheHealthResult, DEFAULT_TTL } = await import("./health-cache.server");
-    const { recordHealthCheck } = await import("./analytics.server");
+    const { getCachedHealthResult } = await import("./health-cache.server");
 
     const session = await getAuthenticatedSession();
     const db = await getDb();
@@ -142,9 +99,7 @@ export const checkAppHealth = createServerFn({ method: "POST" }).handler(
     // the alert check still sees the previous status and failure count.
 
     // No cache hit or force refresh - perform actual check
-    const checkUrl = app.healthCheckUrl || app.localUrl || app.remoteUrl;
-
-    if (!checkUrl) {
+    if (!healthCheckUrlFor(app)) {
       const result: HealthCheckResult = {
         appId: app.id,
         status: "unknown" as HealthStatus,
@@ -155,29 +110,7 @@ export const checkAppHealth = createServerFn({ method: "POST" }).handler(
       return result;
     }
 
-    const checkResult = await performHealthCheck(app);
-    const healthResult: HealthCheckResult = {
-      appId: app.id,
-      status: checkResult.online ? "online" : "offline",
-      responseTime: checkResult.responseTime,
-      lastChecked: new Date().toISOString(),
-      error: checkResult.error,
-      cached: false,
-    };
-
-    // Cache the result with the app's configured TTL
-    const ttl = app.healthCheckTTL ?? DEFAULT_TTL;
-    await cacheHealthResult(appId, session.user.id, healthResult, ttl);
-
-    // Record health check for analytics (non-blocking)
-    recordHealthCheck(
-      appId,
-      session.user.id,
-      healthResult.status as "online" | "offline" | "unknown",
-      healthResult.responseTime,
-      healthResult.error
-    ).catch((error) => log.logError(error, "Failed to record health check for analytics"));
-
+    const healthResult = await runAppHealthCheck(app);
     return healthResult;
   }
 );
@@ -189,8 +122,6 @@ export const forceRefreshAppHealth = createServerFn({ method: "POST" }).handler(
     const { eq, and } = await import("drizzle-orm");
     const { getAuthenticatedSession } = await import("./auth-utils.server");
     const { apps } = await import("@/database/schema/apps");
-    const { cacheHealthResult, DEFAULT_TTL } = await import("./health-cache.server");
-    const { recordHealthCheck } = await import("./analytics.server");
 
     const session = await getAuthenticatedSession();
     const db = await getDb();
@@ -217,9 +148,7 @@ export const forceRefreshAppHealth = createServerFn({ method: "POST" }).handler(
       };
     }
 
-    const checkUrl = app.healthCheckUrl || app.localUrl || app.remoteUrl;
-
-    if (!checkUrl) {
+    if (!healthCheckUrlFor(app)) {
       return {
         appId: app.id,
         status: "unknown" as HealthStatus,
@@ -229,28 +158,7 @@ export const forceRefreshAppHealth = createServerFn({ method: "POST" }).handler(
       };
     }
 
-    const checkResult = await performHealthCheck(app);
-    const healthResult: HealthCheckResult = {
-      appId: app.id,
-      status: checkResult.online ? "online" : "offline",
-      responseTime: checkResult.responseTime,
-      lastChecked: new Date().toISOString(),
-      error: checkResult.error,
-      cached: false,
-    };
-
-    // Cache the result
-    const ttl = app.healthCheckTTL ?? DEFAULT_TTL;
-    await cacheHealthResult(ctx.data.appId, session.user.id, healthResult, ttl);
-
-    // Record health check for analytics (non-blocking)
-    recordHealthCheck(
-      ctx.data.appId,
-      session.user.id,
-      healthResult.status as "online" | "offline" | "unknown",
-      healthResult.responseTime,
-      healthResult.error
-    ).catch((error) => log.logError(error, "Failed to record health check for analytics"));
+    const healthResult = await runAppHealthCheck(app);
 
     return healthResult;
   }
@@ -263,8 +171,7 @@ export const checkAllAppsHealth = createServerFn({ method: "GET" }).handler(
     const { eq } = await import("drizzle-orm");
     const { getOptionalSession } = await import("./auth-utils.server");
     const { apps } = await import("@/database/schema/apps");
-    const { getAllCachedHealthResults, cacheHealthResult, DEFAULT_TTL } = await import("./health-cache.server");
-    const { recordHealthCheck } = await import("./analytics.server");
+    const { getAllCachedHealthResults } = await import("./health-cache.server");
 
     const session = await getOptionalSession();
     if (!session) {
@@ -305,9 +212,7 @@ export const checkAllAppsHealth = createServerFn({ method: "GET" }).handler(
         }
 
         cacheMisses++;
-        const checkUrl = app.healthCheckUrl || app.localUrl || app.remoteUrl;
-
-        if (!checkUrl) {
+        if (!healthCheckUrlFor(app)) {
           return {
             appId: app.id,
             status: "unknown" as HealthStatus,
@@ -317,40 +222,7 @@ export const checkAllAppsHealth = createServerFn({ method: "GET" }).handler(
           };
         }
 
-        try {
-          const checkResult = await performHealthCheck(app);
-          const healthResult: HealthCheckResult = {
-            appId: app.id,
-            status: checkResult.online ? "online" : "offline",
-            responseTime: checkResult.responseTime,
-            lastChecked: new Date().toISOString(),
-            error: checkResult.error,
-            cached: false,
-          };
-
-          // Cache the result
-          const ttl = app.healthCheckTTL ?? DEFAULT_TTL;
-          await cacheHealthResult(app.id, session.user.id, healthResult, ttl);
-
-          // Record health check for analytics (non-blocking)
-          recordHealthCheck(
-            app.id,
-            session.user.id,
-            healthResult.status as "online" | "offline" | "unknown",
-            healthResult.responseTime,
-            healthResult.error
-          ).catch((err) => log.logError(err, "Failed to record health check for analytics"));
-
-          return healthResult;
-        } catch (error) {
-          return {
-            appId: app.id,
-            status: "offline" as HealthStatus,
-            lastChecked: new Date().toISOString(),
-            error: error instanceof Error ? error.message : "Unknown error",
-            cached: false,
-          };
-        }
+        return runAppHealthCheck(app);
       });
 
     const healthResults = await Promise.allSettled(healthCheckPromises);
