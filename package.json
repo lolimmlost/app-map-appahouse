@@ -5,7 +5,7 @@
     "type": "module",
     "scripts": {
         "dev": "vite dev --port 4175 --host",
-        "build": "vite build",
+        "build": "vite build && vite build --config vite.migrate.config.ts",
         "start": "node .output/server/index.mjs",
         "serve": "vite preview",
         "test": "vitest run",
@@ -19,7 +19,8 @@
         "lint": "biome lint",
         "check": "biome check",
         "db:push": "drizzle-kit push",
-        "db:generate": "drizzle-kit generate"
+        "db:generate": "drizzle-kit generate",
+        "db:migrate": "tsx scripts/migrate.ts"
     },
     "dependencies": {
         "@captchafox/react": "^1.10.0",

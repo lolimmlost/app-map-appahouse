@@ -43,8 +43,9 @@ docker run -d --name appmap -p 3000:3000 \
   appmap
 ```
 
-Run `npm run db:push` against the database once before first boot (or from inside
-the container) to create the schema.
+The container applies database migrations when it starts, so a fresh database
+gets its schema on first boot. See
+[configuration → Database & migrations](./configuration.md#database--migrations).
 
 ## Docker Compose
 

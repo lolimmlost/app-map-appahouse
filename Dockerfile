@@ -30,9 +30,12 @@ ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 ENV PORT=3000
 
-# Copy built application (Nitro bundles its own node_modules)
+# Copy built application (Nitro bundles its own node_modules) and the
+# migrations that docker-entrypoint.sh applies before the server starts
 COPY --from=builder /app/.output ./.output
+COPY --from=builder /app/drizzle ./drizzle
+COPY docker-entrypoint.sh ./docker-entrypoint.sh
 
 EXPOSE 3000
 
-CMD ["node", ".output/server/index.mjs"]
+ENTRYPOINT ["./docker-entrypoint.sh"]

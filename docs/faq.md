@@ -34,8 +34,9 @@ Node 22 and a PostgreSQL 14+ database. That's it — see the
 `PORT`, default `3000`.
 
 **`npm run db:push` asks whether an enum is created or renamed — which do I pick?**
-On a fresh database, choose **create**. Only pick rename if you're deliberately
-renaming an existing enum.
+On a fresh local database, choose **create**. Only pick rename if you're
+deliberately renaming an existing enum. Don't run `db:push` against production;
+the container applies migrations itself.
 
 **I get a database connection error.**
 Check `DATABASE_URL`, that the host is reachable from where the app runs, and that
@@ -79,8 +80,8 @@ Switch the build pack from Nixpacks to **Dockerfile** and remove any
 See [deployment → Coolify](./deployment.md#coolify).
 
 **Do I need to run migrations on every deploy?**
-Only when the schema changed. `npm run db:push` is a no-op when the database already
-matches the schema.
+No. The container applies any pending migrations when it starts, and does nothing
+when the database is already up to date. A failed migration stops the container.
 
 ## Widgets & integrations
 
