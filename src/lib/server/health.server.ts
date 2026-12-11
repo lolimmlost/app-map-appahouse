@@ -98,7 +98,7 @@ export const checkAppHealth = createServerFn({ method: "POST" }).handler(
     const { eq } = await import("drizzle-orm");
     const { getAuthenticatedSession } = await import("./auth-utils.server");
     const { apps } = await import("@/database/schema/apps");
-    const { getCachedHealthResult, cacheHealthResult, invalidateAppCache, DEFAULT_TTL } = await import("./health-cache.server");
+    const { getCachedHealthResult, cacheHealthResult, DEFAULT_TTL } = await import("./health-cache.server");
     const { recordHealthCheck } = await import("./analytics.server");
 
     const session = await getAuthenticatedSession();
@@ -137,10 +137,9 @@ export const checkAppHealth = createServerFn({ method: "POST" }).handler(
           cached: true,
         } as HealthCheckResult;
       }
-    } else {
-      // Invalidate cache if force refresh
-      await invalidateAppCache(appId, session.user.id);
     }
+    // A forced refresh skips the cache read above but keeps the cached row, so
+    // the alert check still sees the previous status and failure count.
 
     // No cache hit or force refresh - perform actual check
     const checkUrl = app.healthCheckUrl || app.localUrl || app.remoteUrl;
@@ -190,7 +189,7 @@ export const forceRefreshAppHealth = createServerFn({ method: "POST" }).handler(
     const { eq, and } = await import("drizzle-orm");
     const { getAuthenticatedSession } = await import("./auth-utils.server");
     const { apps } = await import("@/database/schema/apps");
-    const { cacheHealthResult, invalidateAppCache, DEFAULT_TTL } = await import("./health-cache.server");
+    const { cacheHealthResult, DEFAULT_TTL } = await import("./health-cache.server");
     const { recordHealthCheck } = await import("./analytics.server");
 
     const session = await getAuthenticatedSession();
@@ -206,8 +205,8 @@ export const forceRefreshAppHealth = createServerFn({ method: "POST" }).handler(
       throw new Error("App not found");
     }
 
-    // Invalidate the cache entry
-    await invalidateAppCache(ctx.data.appId, session.user.id);
+    // Keep the cached row: the new result overwrites it, and the alert check
+    // needs the previous status and failure count.
 
     if (!app.healthCheckEnabled) {
       return {

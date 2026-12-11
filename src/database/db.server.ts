@@ -4,6 +4,7 @@ import { Pool, type PoolClient } from "pg";
 import * as schema from "./schema";
 import { serverLogger } from "@/lib/server/logger";
 import { onShutdown } from "@/lib/server/shutdown";
+import { getServerEnv } from "@/env/server";
 
 // Create a child logger for database module
 const log = serverLogger.child({ module: "database" });
@@ -23,34 +24,17 @@ export class DatabaseError extends Error {
   }
 }
 
-// Validate DATABASE_URL environment variable
+// Validate the server environment (DATABASE_URL and the rest) through the
+// shared env schema, so every config problem is reported together.
 function validateDatabaseUrl(): string {
-  const databaseUrl = process.env.DATABASE_URL;
-
-  if (!databaseUrl) {
+  try {
+    return getServerEnv().DATABASE_URL;
+  } catch (error) {
     throw new DatabaseError(
-      "DATABASE_URL environment variable is not set. Please configure your database connection.",
-      "MISSING_ENV"
-    );
-  }
-
-  if (typeof databaseUrl !== "string" || databaseUrl.trim() === "") {
-    throw new DatabaseError(
-      "DATABASE_URL environment variable is empty or invalid.",
+      error instanceof Error ? error.message : "Invalid server configuration",
       "INVALID_ENV"
     );
   }
-
-  // Basic URL format validation for PostgreSQL connection strings
-  const postgresUrlPattern = /^postgres(ql)?:\/\/.+/i;
-  if (!postgresUrlPattern.test(databaseUrl)) {
-    throw new DatabaseError(
-      "DATABASE_URL must be a valid PostgreSQL connection string (starting with postgres:// or postgresql://).",
-      "INVALID_FORMAT"
-    );
-  }
-
-  return databaseUrl;
 }
 
 // Validate and sanitize prepared statement parameters

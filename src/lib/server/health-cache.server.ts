@@ -217,11 +217,48 @@ export async function cacheHealthResult(
       expiresAt: expiresAt.getTime(),
     });
 
+    queueAlertEvaluation(appId, userId, result, existing?.status, entry);
+
     return entry;
   } catch (error) {
     log.logError(error, "Error caching health result", { appId, userId });
     return null;
   }
+}
+
+/**
+ * Check the user's alert rules against a health result that was just stored.
+ * It is not awaited, so a slow webhook doesn't hold up the health response;
+ * every error is logged here or in evaluateAlertsForHealthCheck.
+ */
+function queueAlertEvaluation(
+  appId: string,
+  userId: string,
+  result: HealthCheckResult,
+  previousStatus: string | null | undefined,
+  entry: HealthCacheEntry
+): void {
+  if (result.status !== "online" && result.status !== "offline") return;
+  const status = result.status;
+
+  void (async () => {
+    try {
+      const { evaluateAlertsForHealthCheck } = await import("./alert-evaluation.server");
+      await evaluateAlertsForHealthCheck(userId, {
+        appId,
+        status,
+        previousStatus:
+          previousStatus === "online" || previousStatus === "offline" || previousStatus === "unknown"
+            ? previousStatus
+            : undefined,
+        responseTime: result.responseTime ?? undefined,
+        error: result.error ?? undefined,
+        consecutiveFailures: entry.metadata?.consecutiveFailures ?? 0,
+      });
+    } catch (error) {
+      log.logError(error, "Error evaluating alerts after health check", { appId, userId });
+    }
+  })();
 }
 
 /**
