@@ -223,24 +223,26 @@ export const createApp = createServerFn({ method: "POST" }).handler(
 
     const { tagIds, ...appData } = validData;
 
-    const [newApp] = await db
-      .insert(apps)
-      .values({
-        ...appData,
-        userId: session.user.id,
-      })
-      .returning();
+    return db.transaction(async (tx) => {
+      const [newApp] = await tx
+        .insert(apps)
+        .values({
+          ...appData,
+          userId: session.user.id,
+        })
+        .returning();
 
-    if (tagIds?.length) {
-      await db.insert(appTags).values(
-        tagIds.map((tagId) => ({
-          appId: newApp.id,
-          tagId,
-        }))
-      );
-    }
+      if (tagIds?.length) {
+        await tx.insert(appTags).values(
+          tagIds.map((tagId) => ({
+            appId: newApp.id,
+            tagId,
+          }))
+        );
+      }
 
-    return newApp;
+      return newApp;
+    });
   }
 );
 
@@ -266,25 +268,29 @@ export const updateApp = createServerFn({ method: "POST" }).handler(
       (field) => field in updateData
     );
 
-    const [updatedApp] = await db
-      .update(apps)
-      .set({ ...updateData, updatedAt: new Date() })
-      .where(and(eq(apps.id, id), eq(apps.userId, session.user.id)))
-      .returning();
+    const updatedApp = await db.transaction(async (tx) => {
+      const [row] = await tx
+        .update(apps)
+        .set({ ...updateData, updatedAt: new Date() })
+        .where(and(eq(apps.id, id), eq(apps.userId, session.user.id)))
+        .returning();
 
-    if (!updatedApp) throw new Error("App not found");
+      if (!row) throw new Error("App not found");
 
-    if (tagIds !== undefined) {
-      await db.delete(appTags).where(eq(appTags.appId, id));
-      if (tagIds.length) {
-        await db.insert(appTags).values(
-          tagIds.map((tagId) => ({
-            appId: id,
-            tagId,
-          }))
-        );
+      if (tagIds !== undefined) {
+        await tx.delete(appTags).where(eq(appTags.appId, id));
+        if (tagIds.length) {
+          await tx.insert(appTags).values(
+            tagIds.map((tagId) => ({
+              appId: id,
+              tagId,
+            }))
+          );
+        }
       }
-    }
+
+      return row;
+    });
 
     // Invalidate health cache if health check settings changed
     if (shouldInvalidateCache) {
@@ -619,42 +625,44 @@ export const bulkUpdateTags = createServerFn({ method: "POST" }).handler(
     const validIds = userApps.map((a) => a.id);
     if (!validIds.length) return { updated: 0 };
 
-    if (mode === "replace") {
-      // Remove existing tags first
-      await db.delete(appTags).where(inArray(appTags.appId, validIds));
-    }
+    return db.transaction(async (tx) => {
+      if (mode === "replace") {
+        // Remove existing tags first
+        await tx.delete(appTags).where(inArray(appTags.appId, validIds));
+      }
 
-    // Add new tags
-    if (tagIds.length > 0) {
-      const newTagRelations: { appId: string; tagId: string }[] = [];
-      for (const appId of validIds) {
-        for (const tagId of tagIds) {
-          newTagRelations.push({ appId, tagId });
+      // Add new tags
+      if (tagIds.length > 0) {
+        const newTagRelations: { appId: string; tagId: string }[] = [];
+        for (const appId of validIds) {
+          for (const tagId of tagIds) {
+            newTagRelations.push({ appId, tagId });
+          }
+        }
+
+        // Insert new tag relations (ignore duplicates for append mode)
+        if (mode === "append") {
+          // For append mode, get existing tags first
+          const existingTags = await tx.query.appTags.findMany({
+            where: inArray(appTags.appId, validIds),
+          });
+          const existingSet = new Set(existingTags.map((t) => `${t.appId}:${t.tagId}`));
+          const toInsert = newTagRelations.filter((r) => !existingSet.has(`${r.appId}:${r.tagId}`));
+          if (toInsert.length > 0) {
+            await tx.insert(appTags).values(toInsert);
+          }
+        } else {
+          await tx.insert(appTags).values(newTagRelations);
         }
       }
 
-      // Insert new tag relations (ignore duplicates for append mode)
-      if (mode === "append") {
-        // For append mode, get existing tags first
-        const existingTags = await db.query.appTags.findMany({
-          where: inArray(appTags.appId, validIds),
-        });
-        const existingSet = new Set(existingTags.map((t) => `${t.appId}:${t.tagId}`));
-        const toInsert = newTagRelations.filter((r) => !existingSet.has(`${r.appId}:${r.tagId}`));
-        if (toInsert.length > 0) {
-          await db.insert(appTags).values(toInsert);
-        }
-      } else {
-        await db.insert(appTags).values(newTagRelations);
-      }
-    }
+      // Update the updatedAt timestamp for all apps
+      await tx
+        .update(apps)
+        .set({ updatedAt: new Date() })
+        .where(inArray(apps.id, validIds));
 
-    // Update the updatedAt timestamp for all apps
-    await db
-      .update(apps)
-      .set({ updatedAt: new Date() })
-      .where(inArray(apps.id, validIds));
-
-    return { updated: validIds.length };
+      return { updated: validIds.length };
+    });
   }
 );

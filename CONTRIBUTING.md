@@ -28,6 +28,12 @@ Full walkthrough: [docs/quick-start.md](./docs/quick-start.md).
 3. **Match the surrounding code** — the project uses [Biome](https://biomejs.dev)
    for lint + format.
 
+**Transactions:** when a server function writes more than one row that must
+change together (an app and its tags, a status page and its apps), wrap those
+writes in `db.transaction(async (tx) => { ... })` and use `tx` inside it. Run
+side effects that are not database writes, such as cache invalidation, after
+the transaction returns.
+
 ## Before you open a PR
 
 Run the checks locally — CI and reviewers expect them green:
