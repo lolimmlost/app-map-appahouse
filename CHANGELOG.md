@@ -13,6 +13,16 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Added the missing `tests/setup.ts` and removed coverage thresholds that were
   never enforced.
 
+### Operations
+- Added `GET /api/health`, which needs no sign-in. It returns 200 when the
+  database answers and 503 when it doesn't, with the app version and no error
+  text.
+- `/api/v1/status` now reports the version from `package.json` (now `1.0.0`)
+  instead of a hard-coded value.
+- On SIGTERM or SIGINT the server now closes the database pool after Nitro
+  finishes in-flight requests.
+- `/api/v1` no longer sends raw error text with a 500; the error is logged.
+
 ### Documentation
 - Added a **`docs/`** guide set: quick start, configuration reference, deployment
   (Docker / Compose / Coolify), Authentik SSO (admin UI + API), and an FAQ.

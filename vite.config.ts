@@ -16,7 +16,10 @@ const config = defineConfig({
         }),
         tailwindcss(),
         tanstackStart(),
-        nitroV2Plugin({ preset: "node-server" }),
+        nitroV2Plugin({
+            preset: "node-server",
+            plugins: ["./server/plugins/shutdown.ts"]
+        }),
         viteReact(),
         devtoolsJson()
     ],

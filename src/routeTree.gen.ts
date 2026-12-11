@@ -20,6 +20,7 @@ import { Route as AlertsRouteImport } from './routes/alerts'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as StatusSlugRouteImport } from './routes/status.$slug'
 import { Route as AuthPathRouteImport } from './routes/auth/$path'
+import { Route as ApiHealthRouteImport } from './routes/api/health'
 import { Route as AccountPathRouteImport } from './routes/account/$path'
 import { Route as ApiV1SplatRouteImport } from './routes/api/v1/$'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -79,6 +80,11 @@ const AuthPathRoute = AuthPathRouteImport.update({
   path: '/auth/$path',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AccountPathRoute = AccountPathRouteImport.update({
   id: '/account/$path',
   path: '/account/$path',
@@ -106,6 +112,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/status-pages': typeof StatusPagesRoute
   '/account/$path': typeof AccountPathRoute
+  '/api/health': typeof ApiHealthRoute
   '/auth/$path': typeof AuthPathRoute
   '/status/$slug': typeof StatusSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -122,6 +129,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/status-pages': typeof StatusPagesRoute
   '/account/$path': typeof AccountPathRoute
+  '/api/health': typeof ApiHealthRoute
   '/auth/$path': typeof AuthPathRoute
   '/status/$slug': typeof StatusSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -139,6 +147,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/status-pages': typeof StatusPagesRoute
   '/account/$path': typeof AccountPathRoute
+  '/api/health': typeof ApiHealthRoute
   '/auth/$path': typeof AuthPathRoute
   '/status/$slug': typeof StatusSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -157,6 +166,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/status-pages'
     | '/account/$path'
+    | '/api/health'
     | '/auth/$path'
     | '/status/$slug'
     | '/api/auth/$'
@@ -173,6 +183,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/status-pages'
     | '/account/$path'
+    | '/api/health'
     | '/auth/$path'
     | '/status/$slug'
     | '/api/auth/$'
@@ -189,6 +200,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/status-pages'
     | '/account/$path'
+    | '/api/health'
     | '/auth/$path'
     | '/status/$slug'
     | '/api/auth/$'
@@ -206,6 +218,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   StatusPagesRoute: typeof StatusPagesRoute
   AccountPathRoute: typeof AccountPathRoute
+  ApiHealthRoute: typeof ApiHealthRoute
   AuthPathRoute: typeof AuthPathRoute
   StatusSlugRoute: typeof StatusSlugRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -291,6 +304,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthPathRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/account/$path': {
       id: '/account/$path'
       path: '/account/$path'
@@ -326,6 +346,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   StatusPagesRoute: StatusPagesRoute,
   AccountPathRoute: AccountPathRoute,
+  ApiHealthRoute: ApiHealthRoute,
   AuthPathRoute: AuthPathRoute,
   StatusSlugRoute: StatusSlugRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
