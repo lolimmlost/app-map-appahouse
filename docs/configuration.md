@@ -6,6 +6,11 @@ systemd, etc.) rather than shipping a `.env` file.
 
 ## Environment variables
 
+The server checks these against a schema (`src/env/server.ts`) the first time it
+needs them and stops with a list of every problem if something is missing or
+invalid. In production it also refuses the placeholder `BETTER_AUTH_SECRET`
+from old compose files.
+
 | Variable | Required | Kind | Description |
 |---|---|---|---|
 | `DATABASE_URL` | ✅ | runtime | PostgreSQL connection string, e.g. `postgresql://user:pass@host:5432/db`. |
