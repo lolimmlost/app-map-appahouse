@@ -5,7 +5,8 @@
  * `npm run db:migrate`. It holds a Postgres advisory lock, so two instances
  * starting at once don't migrate at the same time.
  *
- * A database built with `db:push` has the tables but no migration history.
+ * A database built with `db:push`, or by the hand-written migrations that came
+ * before the baseline, has the tables but not the baseline in its history.
  * For that case it checks that every table, column and enum value in the
  * baseline snapshot exists. If they all do, it records the baseline as
  * applied and carries on. If any are missing it stops and lists them, so the
@@ -107,15 +108,26 @@ export async function findBaselineGaps(
     return missing
 }
 
-async function hasMigrationHistory(client: Client): Promise<boolean> {
+/**
+ * Whether the baseline migration is recorded. A database can have older
+ * history (from the hand-written migrations before the baseline) without it;
+ * that database still needs the baseline check, not a run of the baseline.
+ */
+async function hasBaselineRecorded(
+    client: Client,
+    folder: string
+): Promise<boolean> {
     const { rows } = await client.query<{ exists: boolean }>(
         "SELECT to_regclass('drizzle.__drizzle_migrations') IS NOT NULL AS exists"
     )
     if (!rows[0]?.exists) return false
-    const { rows: applied } = await client.query(
-        "SELECT 1 FROM drizzle.__drizzle_migrations LIMIT 1"
+    const [baseline] = readMigrationFiles({ migrationsFolder: folder })
+    if (!baseline) throw new Error(`No migrations found in ${folder}`)
+    const { rows: recorded } = await client.query(
+        "SELECT 1 FROM drizzle.__drizzle_migrations WHERE hash = $1 LIMIT 1",
+        [baseline.hash]
     )
-    return applied.length > 0
+    return recorded.length > 0
 }
 
 async function hasAppTables(
@@ -177,8 +189,11 @@ export async function runMigrations(
     await client.query("SELECT pg_advisory_lock($1)", [LOCK_KEY])
     try {
         let baselined = false
+        // An existing schema (from db:push, or from the hand-written
+        // migrations that came before the baseline) is checked against the
+        // baseline and recorded, never re-created by running the baseline.
         if (
-            !(await hasMigrationHistory(client)) &&
+            !(await hasBaselineRecorded(client, folder)) &&
             (await hasAppTables(client, snapshot))
         ) {
             const missing = await findBaselineGaps(client, snapshot)
