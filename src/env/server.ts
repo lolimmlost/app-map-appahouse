@@ -62,7 +62,11 @@ export const serverEnvSchema = z
         // Instance admins (may run the LAN scan). Unset = the oldest account.
         ADMIN_EMAILS: csv.transform((emails) =>
             emails.map((email) => email.toLowerCase())
-        )
+        ),
+        HEALTH_RUNNER_ENABLED: z
+            .string()
+            .optional()
+            .transform((value) => value?.trim().toLowerCase() !== "false")
     })
     .superRefine((env, ctx) => {
         if (
