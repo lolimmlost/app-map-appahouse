@@ -107,6 +107,12 @@ export interface Integration {
     updatedAt: Date
 }
 
+/** An integration as the browser receives it: secrets replaced by flags. */
+export type ClientIntegration = Omit<Integration, "apiKey" | "password"> & {
+    hasApiKey: boolean
+    hasPassword: boolean
+}
+
 export interface NewIntegration {
     id?: string
     name: string

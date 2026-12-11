@@ -28,7 +28,7 @@ export const getAlertRules = createServerFn({ method: "GET" }).handler(async () 
     orderBy: [desc(alertRules.createdAt)],
     with: {
       app: true,
-      integration: true,
+      integration: { columns: { apiKey: false, password: false } }, // secrets stay on the server
     },
   });
 
@@ -157,7 +157,9 @@ export const updateAlertRule = createServerFn({ method: "POST" }).handler(
 
     const session = await getAuthenticatedSession();
 
-    const { id, data } = ctx.data;
+    const { withoutServerFields } = await import("./client-data");
+    const { id } = ctx.data;
+    const data = withoutServerFields(ctx.data.data);
 
     const db = await getDb();
 
@@ -282,7 +284,7 @@ export const getAlertHistory = createServerFn({ method: "POST" }).handler(
       limit,
       with: {
         app: true,
-        integration: true,
+        integration: { columns: { apiKey: false, password: false } }, // secrets stay on the server
         alertRule: true,
       },
     });
@@ -475,7 +477,8 @@ export const updateNotificationPreferences = createServerFn({ method: "POST" }).
 
     const session = await getAuthenticatedSession();
 
-    const { data } = ctx;
+    const { withoutServerFields } = await import("./client-data");
+    const data = withoutServerFields(ctx.data);
 
     const db = await getDb();
 
@@ -503,8 +506,8 @@ export const updateNotificationPreferences = createServerFn({ method: "POST" }).
       const [created] = await db
         .insert(notificationPreferences)
         .values({
-          userId: session.user.id,
           ...data,
+          userId: session.user.id,
         })
         .returning();
 
