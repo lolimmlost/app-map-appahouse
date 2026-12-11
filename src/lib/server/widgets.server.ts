@@ -122,7 +122,9 @@ export const updateWidget = createServerFn({ method: "POST" }).handler(
 
     const db = await getDb();
 
-    const { id, ...updateData } = ctx.data;
+    const { withoutServerFields } = await import("./client-data");
+    const { id } = ctx.data;
+    const updateData = withoutServerFields(ctx.data);
 
     // If integrationId is being updated, verify it belongs to the user
     if (updateData.integrationId) {

@@ -27,13 +27,14 @@ type CreateTagData = {
 export const createTag = createServerFn({ method: "POST" }).handler(
   async (ctx: CreateTagData) => {
     const { getAuthenticatedSession } = await import("./auth-utils.server");
+    const { withoutServerFields } = await import("./client-data");
     const { getTagRepository } = await import("./repositories");
 
     const session = await getAuthenticatedSession();
     const tagRepo = getTagRepository();
 
     const newTag = await tagRepo.create({
-      ...ctx.data,
+      ...withoutServerFields(ctx.data),
       userId: session.user.id,
     });
 
@@ -51,12 +52,14 @@ type UpdateTagData = {
 export const updateTag = createServerFn({ method: "POST" }).handler(
   async (ctx: UpdateTagData) => {
     const { getAuthenticatedSession } = await import("./auth-utils.server");
+    const { withoutServerFields } = await import("./client-data");
     const { getTagRepository } = await import("./repositories");
 
     const session = await getAuthenticatedSession();
     const tagRepo = getTagRepository();
 
-    const { id, ...updateData } = ctx.data;
+    const { id } = ctx.data;
+    const updateData = withoutServerFields(ctx.data);
 
     const updatedTag = await tagRepo.update(id, session.user.id, updateData);
 

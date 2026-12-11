@@ -28,6 +28,7 @@ export const createSavedView = createServerFn({ method: "POST" }).handler(
     const { getDb } = await import("./get-db");
     const { eq } = await import("drizzle-orm");
     const { getAuthenticatedSession } = await import("./auth-utils.server");
+    const { withoutServerFields } = await import("./client-data");
     const { savedViews } = await import("@/database/schema");
 
     const session = await getAuthenticatedSession();
@@ -44,7 +45,7 @@ export const createSavedView = createServerFn({ method: "POST" }).handler(
     const [newView] = await db
       .insert(savedViews)
       .values({
-        ...ctx.data,
+        ...withoutServerFields(ctx.data),
         userId: session.user.id,
       })
       .returning();
@@ -62,12 +63,14 @@ export const updateSavedView = createServerFn({ method: "POST" }).handler(
     const { getDb } = await import("./get-db");
     const { eq, and } = await import("drizzle-orm");
     const { getAuthenticatedSession } = await import("./auth-utils.server");
+    const { withoutServerFields } = await import("./client-data");
     const { savedViews } = await import("@/database/schema");
 
     const session = await getAuthenticatedSession();
     const db = await getDb();
 
-    const { id, ...updateData } = ctx.data;
+    const { id } = ctx.data;
+    const updateData = withoutServerFields(ctx.data);
 
     // If this view is being set as default, unset any existing default
     if (updateData.isDefault) {

@@ -27,13 +27,14 @@ type CreateCategoryData = {
 export const createCategory = createServerFn({ method: "POST" }).handler(
   async (ctx: CreateCategoryData) => {
     const { getAuthenticatedSession } = await import("./auth-utils.server");
+    const { withoutServerFields } = await import("./client-data");
     const { getCategoryRepository } = await import("./repositories");
 
     const session = await getAuthenticatedSession();
     const categoryRepo = getCategoryRepository();
 
     const newCategory = await categoryRepo.create({
-      ...ctx.data,
+      ...withoutServerFields(ctx.data),
       userId: session.user.id,
     });
 
@@ -51,12 +52,14 @@ type UpdateCategoryData = {
 export const updateCategory = createServerFn({ method: "POST" }).handler(
   async (ctx: UpdateCategoryData) => {
     const { getAuthenticatedSession } = await import("./auth-utils.server");
+    const { withoutServerFields } = await import("./client-data");
     const { getCategoryRepository } = await import("./repositories");
 
     const session = await getAuthenticatedSession();
     const categoryRepo = getCategoryRepository();
 
-    const { id, ...updateData } = ctx.data;
+    const { id } = ctx.data;
+    const updateData = withoutServerFields(ctx.data);
 
     const updatedCategory = await categoryRepo.update(id, session.user.id, updateData);
 
