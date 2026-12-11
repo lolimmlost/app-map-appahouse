@@ -28,7 +28,7 @@ services:
     environment:
       - NODE_ENV=production
       - DATABASE_URL=postgresql://appmap:appmap@postgres:5432/appmap
-      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:-change-me-in-production}
+      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET to a long random value}
       - BETTER_AUTH_URL=${BETTER_AUTH_URL:-http://localhost:3000}
       # Docker integration - point to the socket proxy
       # Configure in App Map: Add Docker integration with URL http://docker-proxy:2375
@@ -101,7 +101,7 @@ services:
     environment:
       - NODE_ENV=production
       - DATABASE_URL=postgresql://appmap:appmap@postgres-standalone:5432/appmap
-      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:-change-me-in-production}
+      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET to a long random value}
       - BETTER_AUTH_URL=${BETTER_AUTH_URL:-http://localhost:3000}
     volumes:
       # Direct Docker socket access (less secure but simpler)

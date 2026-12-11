@@ -1,0 +1,86 @@
+/**
+ * Server environment, validated with zod. Read config through getServerEnv()
+ * instead of process.env so a missing or bad value fails loudly with a clear
+ * message instead of surfacing later as an undefined.
+ */
+import { z } from "zod"
+
+const PLACEHOLDER_SECRETS = new Set(["change-me-in-production"])
+
+const csv = z
+    .string()
+    .optional()
+    .transform((value) =>
+        (value ?? "")
+            .split(",")
+            .map((item) => item.trim())
+            .filter(Boolean)
+    )
+
+const optional = z
+    .string()
+    .optional()
+    .transform((value) => value?.trim() || undefined)
+
+export const serverEnvSchema = z
+    .object({
+        NODE_ENV: z
+            .enum(["development", "production", "test"])
+            .default("development"),
+        DATABASE_URL: z
+            .string({ required_error: "DATABASE_URL is required" })
+            .regex(
+                /^postgres(ql)?:\/\/.+/i,
+                "DATABASE_URL must be a postgres:// or postgresql:// URL"
+            ),
+        BETTER_AUTH_SECRET: z
+            .string({ required_error: "BETTER_AUTH_SECRET is required" })
+            .min(1, "BETTER_AUTH_SECRET is required"),
+        BETTER_AUTH_URL: z
+            .string()
+            .url("BETTER_AUTH_URL must be a full URL")
+            .default("http://localhost:4175"),
+        TRUSTED_ORIGINS: csv,
+        AUTHENTIK_CLIENT_ID: optional,
+        AUTHENTIK_CLIENT_SECRET: optional,
+        AUTHENTIK_DISCOVERY_URL: optional,
+        DISCOVERY_NETWORKS: csv
+    })
+    .superRefine((env, ctx) => {
+        if (
+            env.NODE_ENV === "production" &&
+            PLACEHOLDER_SECRETS.has(env.BETTER_AUTH_SECRET)
+        ) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                path: ["BETTER_AUTH_SECRET"],
+                message:
+                    "BETTER_AUTH_SECRET is still the placeholder value; set a long random secret"
+            })
+        }
+    })
+
+export type ServerEnv = z.infer<typeof serverEnvSchema>
+
+export class EnvError extends Error {}
+
+/** Parse an env object; throws EnvError listing every problem at once. */
+export function parseServerEnv(
+    raw: Record<string, string | undefined>
+): ServerEnv {
+    const result = serverEnvSchema.safeParse(raw)
+    if (!result.success) {
+        const problems = result.error.issues
+            .map((issue) => `  - ${issue.message}`)
+            .join("\n")
+        throw new EnvError(`Invalid server configuration:\n${problems}`)
+    }
+    return result.data
+}
+
+let cached: ServerEnv | undefined
+
+export function getServerEnv(): ServerEnv {
+    cached ??= parseServerEnv(process.env)
+    return cached
+}
