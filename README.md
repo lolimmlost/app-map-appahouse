@@ -64,8 +64,8 @@ npm ci
 cp .env.example .env
 #    then edit .env — at minimum set DATABASE_URL and BETTER_AUTH_SECRET
 
-# 3. Apply the database schema
-npm run db:push
+# 3. Apply the database migrations
+npm run db:migrate
 
 # 4. Run the dev server (http://localhost:4175)
 npm run dev
@@ -139,8 +139,9 @@ walkthroughs, including the Nixpacks→Dockerfile switch.
 Schema lives in `src/database/schema` and migrations in `drizzle/`.
 
 ```bash
-npm run db:push       # push the current schema to the database
-npm run db:generate   # generate a migration from schema changes
+npm run db:generate   # after a schema change: write a migration and commit it
+npm run db:migrate    # apply pending migrations (the Docker image does this on start)
+npm run db:push       # local development only
 ```
 
 ---

@@ -62,16 +62,37 @@ Add the `AUTHENTIK_*` + `VITE_AUTHENTIK_ENABLED` block only if you want SSO
 
 ## Database & migrations
 
-The schema lives in `src/database/schema`; generated migrations live in `drizzle/`.
+The schema lives in `src/database/schema`; migrations live in `drizzle/`.
+
+The Docker image applies pending migrations every time it starts, before the
+server listens (`docker-entrypoint.sh`). If a migration fails, the container
+exits and the old version keeps running. Set `MIGRATE_ON_START=false` to skip
+this and run migrations yourself.
 
 ```bash
-npm run db:push        # apply the current schema to the database (dev + first deploy)
-npm run db:generate    # generate a migration file from schema changes
+npm run db:generate    # after changing the schema: write a migration and commit it
+npm run db:migrate     # apply pending migrations to DATABASE_URL
+npm run db:push        # local development only: sync a throwaway database
 ```
 
-`db:push` diffs your schema against the live database and applies the difference.
-On a fresh database it creates every table. If it prompts about whether an enum is
-**created** or **renamed**, choose **create** unless you know you're renaming one.
+Don't use `db:push` against production. It changes the database without
+recording a migration, so the next deploy can't tell what is applied.
+
+**Databases created with `db:push`.** The first migration, `0000_baseline`, is
+the whole schema as of December 2026. When the migrator finds an existing
+database with no migration history, it checks that every table, column and enum
+value in that baseline exists. If they all do, it records the baseline as
+applied and carries on. If anything is missing, it stops and lists what is
+missing, so you can fix the database (or restore a backup) before deploying.
+Take a `pg_dump` before the first deploy that includes this change.
+
+The old hand-written SQL files are kept in `drizzle/legacy/` for reference. They
+are not applied.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `MIGRATE_ON_START` | `true` | Set to `false` to skip migrations when the container starts |
+| `MIGRATIONS_FOLDER` | `./drizzle` | Where `db:migrate` looks for migrations |
 
 **Troubleshooting**
 
@@ -79,4 +100,7 @@ On a fresh database it creates every table. If it prompts about whether an enum 
   the database is running.
 - *Permission errors* — the database user needs `CREATE TABLE`, `CREATE TYPE`, and
   `CREATE INDEX`.
-- *"No changes"* — the schema is already applied; nothing to do.
+- *"Migrations: up to date"* — nothing to apply.
+- *"doesn't match the baseline. Missing: …"* — the database was built by hand or
+  by an older `db:push` and lacks the listed items. Add them (or restore a
+  backup), then deploy again.

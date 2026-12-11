@@ -50,9 +50,6 @@ pnpm-debug.log*
 coverage
 .nyc_output
 
-# Drizzle
-drizzle/meta
-
 # Deployment platforms
 .vercel
 .netlify

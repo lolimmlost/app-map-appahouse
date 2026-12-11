@@ -6,6 +6,19 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Database migrations
+- The Docker image now applies database migrations when it starts, before the
+  server listens. A failed migration stops the container. Set
+  `MIGRATE_ON_START=false` to skip this.
+- The schema starts again from one baseline migration, `0000_baseline`. An
+  existing database built with `db:push` is checked against it: if every
+  table, column and enum value is there, the baseline is recorded as applied;
+  if not, the migrator stops and lists what is missing.
+- `drizzle/meta` is now committed, so `db:generate` builds on the last
+  migration. The old hand-written SQL files moved to `drizzle/legacy/` and are
+  no longer applied.
+- Added `npm run db:migrate`. `db:push` is for local development only.
+
 ### CI
 - Added a CI workflow: typecheck and Biome (blocking only new errors against
   a committed baseline), unit tests, build, dependency audit (not blocking yet)

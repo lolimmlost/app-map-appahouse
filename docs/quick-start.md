@@ -52,11 +52,10 @@ Everything else in `.env` is optional for local development. See the
 ## 4. Create the schema
 
 ```bash
-npm run db:push
+npm run db:migrate
 ```
 
-This applies the Drizzle schema to your database. If prompted about creating
-enums, choose the **create** option (press Enter). See
+This applies the migrations in `drizzle/` to your database. See
 [database & migrations](./configuration.md#database--migrations) if you hit issues.
 
 ## 5. Run it
