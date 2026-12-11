@@ -15,6 +15,7 @@ from old compose files.
 |---|---|---|---|
 | `DATABASE_URL` | ✅ | runtime | PostgreSQL connection string, e.g. `postgresql://user:pass@host:5432/db`. |
 | `BETTER_AUTH_SECRET` | ✅ | runtime (secret) | Signs and encrypts sessions. Use a long random value; **rotating it logs everyone out.** |
+| `INTEGRATION_ENCRYPTION_KEY` | — | runtime (secret) | Encrypts integration API keys and passwords in the database (AES-256-GCM), at least 32 characters. Unset = derived from `BETTER_AUTH_SECRET`. **Changing the key in use makes saved integration secrets unreadable**; re-enter them after a change. Existing plaintext values are encrypted on first start. |
 | `BETTER_AUTH_URL` | prod | runtime | Public origin used to build auth redirect/callback URLs, e.g. `https://appmap.example.com`. Falls back to `http://localhost:4175`. |
 | `TRUSTED_ORIGINS` | prod | runtime | Comma-separated origins allowed to make authenticated requests (LAN + public domain). e.g. `https://appmap.example.com,http://10.0.0.5:4175`. |
 | `AUTHENTIK_CLIENT_ID` | SSO | runtime | OAuth2 client ID from your Authentik provider. |
@@ -22,6 +23,8 @@ from old compose files.
 | `AUTHENTIK_DISCOVERY_URL` | SSO | runtime | `https://<authentik-host>/application/o/<app-slug>/.well-known/openid-configuration`. |
 | `VITE_AUTHENTIK_ENABLED` | SSO | **build** | Set to `"true"` to render the "Sign in with Authentik" button. Inlined at build time — see the warning below. |
 | `DISCOVERY_NETWORKS` | — | runtime | Comma-separated IPv4 CIDRs or IPs (between /22 and /32) that **Discover Services** scans for web UIs, e.g. `10.0.0.0/24`. Unset = no LAN scan. The server must be able to reach these hosts (on Docker, the default bridge network can). |
+| `ALLOW_SIGNUP` | — | runtime | Email/password sign-up is open only until the first account exists. Set to `"true"` to keep it open for everyone who can reach the instance. |
+| `ADMIN_EMAILS` | — | runtime | Comma-separated emails of instance admins. Only admins get the LAN scan in **Discover Services**. Unset = the oldest account is the admin. |
 | `HEALTH_RUNNER_ENABLED` | — | runtime | The server checks every app that has health checks on, about once per the app's TTL, even when no one has the dashboard open. Set to `"false"` to turn that off, so checks only run while the dashboard is open. If you run more than one instance, only one runs the checks at a time. |
 | `PORT` | — | runtime | Port the production server listens on. Defaults to `3000`. |
 | `NODE_ENV` | — | runtime | `production` in deployed environments; set automatically in most hosts. |

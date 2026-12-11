@@ -384,7 +384,13 @@ export const discoverServices = createServerFn({ method: "GET" }).handler(
 
     // Scan the LAN for web UIs the integrations don't know about
     const { getServerEnv } = await import("@/env/server");
-    const networks = getServerEnv().DISCOVERY_NETWORKS;
+    // Scanning the LAN is limited to the instance admin.
+    const { isInstanceAdmin } = await import("./instance-admin.server");
+    const configuredNetworks = getServerEnv().DISCOVERY_NETWORKS;
+    const networks =
+      configuredNetworks.length > 0 && (await isInstanceAdmin(session.user))
+        ? configuredNetworks
+        : [];
     if (networks.length > 0) {
       try {
         const { scanNetwork, shortTitle } = await import("./network-scan.server");

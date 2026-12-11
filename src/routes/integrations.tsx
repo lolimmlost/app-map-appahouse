@@ -63,7 +63,7 @@ import {
   deleteIntegration,
   testIntegration,
 } from "@/lib/server/integrations.server";
-import type { Integration } from "@/types/database";
+import type { ClientIntegration as Integration } from "@/types/database";
 
 export const Route = createFileRoute("/integrations")({
   component: IntegrationsPage,
@@ -443,9 +443,9 @@ function IntegrationsPage() {
       type: integration.type as IntegrationType,
       name: integration.name,
       url: integration.url,
-      apiKey: integration.apiKey ?? "",
+      apiKey: "", // secrets are never sent to the browser; blank keeps the saved value
       username: integration.username ?? "",
-      password: integration.password ?? "",
+      password: "",
       enabled: integration.enabled ?? true,
       allowInsecure: integration.allowInsecure ?? false,
     });
@@ -761,7 +761,11 @@ function IntegrationsPage() {
                   type={showApiKey ? "text" : "password"}
                   value={formData.apiKey}
                   onChange={(e) => setFormData({ ...formData, apiKey: e.target.value })}
-                  placeholder={integrationHelp[formData.type]?.apiKeyPlaceholder || "Enter API key"}
+                  placeholder={
+                    editingIntegration?.hasApiKey
+                      ? "Saved. Leave blank to keep it"
+                      : integrationHelp[formData.type]?.apiKeyPlaceholder || "Enter API key"
+                  }
                   autoComplete="off"
                   className="pr-10"
                 />
@@ -819,7 +823,7 @@ function IntegrationsPage() {
                       onChange={(e) =>
                         setFormData({ ...formData, password: e.target.value })
                       }
-                      placeholder="Enter password"
+                      placeholder={editingIntegration?.hasPassword ? "Saved. Leave blank to keep it" : "Enter password"}
                     />
                   </div>
                 )}
