@@ -684,7 +684,7 @@ export function DependencyGraphView({ className }: DependencyGraphViewProps) {
                     <circle
                       r={30}
                       className={cn(
-                        "fill-background stroke-2 transition-all",
+                        "fill-background stroke-2 transition-[stroke,stroke-width,opacity]",
                         healthStatusBorderColors[node.healthStatus || "unknown"],
                         isSelected ? "stroke-primary stroke-[3px]" : "",
                         selectedNode && !isSelected && !isConnected ? "opacity-40" : ""
