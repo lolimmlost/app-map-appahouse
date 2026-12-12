@@ -3,6 +3,7 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-r
 import { AppBackdrop } from "@/components/app-backdrop"
 import { Header } from "@/components/header"
 import { Providers } from "@/components/providers"
+import { installStaleBuildReload } from "@/lib/stale-build-reload"
 import appCss from "../styles/styles.css?url"
 
 export const Route = createRootRoute({
@@ -185,6 +186,9 @@ export const Route = createRootRoute({
 })
 
 function RootDocument() {
+    // A tab left open across a deploy asks for chunks the new build no longer has: reload once
+    useEffect(() => installStaleBuildReload(), [])
+
     // Mark as hydrated and hide loader after mount
     useEffect(() => {
         const timeout = setTimeout(() => {
