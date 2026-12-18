@@ -90,7 +90,9 @@ const config = defineConfig({
         rolldownOptions: {
             // Prevent the bundler from failing on Node.js built-in SSR imports
             // that leak into the client bundle via @tanstack/router-core
-            external: (id) => id.startsWith("node:")
+            // A RegExp, not a function: Nitro merges its own externals into an
+            // array, and Rolldown rejects a function inside an array.
+            external: [/^node:/]
         }
     },
     server: {
