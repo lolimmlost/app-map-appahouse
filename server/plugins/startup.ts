@@ -6,12 +6,16 @@
  * plugin sends one in-process request to /api/health right after startup.
  * It doesn't go over the network, and a failure is only logged.
  */
-import { defineNitroPlugin } from "nitropack/runtime"
+import { definePlugin } from "nitro"
 
-export default defineNitroPlugin((nitroApp) => {
+export default definePlugin((nitroApp) => {
     setTimeout(() => {
-        nitroApp.localFetch("/api/health").catch((error: unknown) => {
-            console.error("Startup request to /api/health failed", error)
-        })
+        Promise.resolve()
+            .then(() =>
+                nitroApp.fetch(new Request("http://localhost/api/health"))
+            )
+            .catch((error: unknown) => {
+                console.error("Startup request to /api/health failed", error)
+            })
     }, 0)
 })

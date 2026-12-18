@@ -15,7 +15,7 @@ export default defineConfig({
         outDir: ".output/migrate",
         emptyOutDir: true,
         target: "node22",
-        rollupOptions: {
+        rolldownOptions: {
             external: ["pg-native"],
             output: { entryFileNames: "migrate.mjs", format: "esm" }
         }

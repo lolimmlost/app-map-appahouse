@@ -17,6 +17,17 @@ COPY . .
 # as ARG and re-exported as ENV so `vite build` can read import.meta.env.*.
 ARG VITE_AUTHENTIK_ENABLED
 ENV VITE_AUTHENTIK_ENABLED=$VITE_AUTHENTIK_ENABLED
+# Browser Sentry DSN (public; unset = browser reporting off).
+ARG VITE_SENTRY_DSN
+ENV VITE_SENTRY_DSN=$VITE_SENTRY_DSN
+
+# Sentry source map upload and release (all optional). ARG only, so the token
+# is visible to `npm run build` but not saved in the image's environment.
+# SOURCE_COMMIT comes from Coolify when "Include Source Commit in Build" is on.
+ARG SENTRY_AUTH_TOKEN
+ARG SENTRY_ORG
+ARG SENTRY_PROJECT
+ARG SOURCE_COMMIT
 
 # Build the application
 RUN npm run build
@@ -29,6 +40,9 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 ENV PORT=3000
+# How long Nitro waits for in-flight requests on SIGTERM before it runs the
+# shutdown hooks (seconds). Nitro 3 defaults to 5; Nitro 2 waited 30.
+ENV SERVER_SHUTDOWN_TIMEOUT=30
 
 # Copy built application (Nitro bundles its own node_modules) and the
 # migrations that docker-entrypoint.sh applies before the server starts
