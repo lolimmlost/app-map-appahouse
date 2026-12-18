@@ -197,8 +197,18 @@ export function beforeSend(
 export function sharedSentryOptions(isProduction: boolean) {
     return {
         tracesSampleRate: isProduction ? 0.1 : 1.0,
-        enableLogs: true,
-        sendDefaultPii: false,
+        // Static transactions, so beforeSendTransaction (scrubEvent) runs on
+        // them. With SDK 11's default span streaming it would be skipped.
+        traceLifecycle: "static" as const,
+        // SDK 11 dropped sendDefaultPii (and enableLogs; logs are always on)
+        // and collects user info, cookies, headers and bodies by default.
+        dataCollection: {
+            userInfo: false,
+            cookies: false,
+            httpHeaders: false,
+            httpBodies: [],
+            urlQueryParams: { deny: [...SECRET_QUERY_KEYS] }
+        },
         beforeSend,
         beforeSendTransaction: scrubEvent,
         beforeBreadcrumb: scrubBreadcrumb

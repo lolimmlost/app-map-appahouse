@@ -52,8 +52,13 @@ describe("initServerSentry", () => {
             environment: "production",
             release: "abc123",
             tracesSampleRate: 0.1,
-            sendDefaultPii: false,
-            enableLogs: true
+            traceLifecycle: "static",
+            dataCollection: {
+                userInfo: false,
+                cookies: false,
+                httpHeaders: false,
+                httpBodies: []
+            }
         })
     })
 
