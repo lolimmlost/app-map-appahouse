@@ -6,6 +6,13 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Dependencies
+- TanStack Start 1.145 -> 1.170 (Router 1.171), with Vite 8, Vitest 5 and
+  Nitro 3 (`nitro/vite`), which Start now requires; the Nitro 2 Vite plugin is
+  gone. Server functions now get TanStack's CSRF check (same-origin requests
+  only). The graceful shutdown window stays 30 s through
+  `SERVER_SHUTDOWN_TIMEOUT`.
+
 ### Database migrations
 - The Docker image now applies database migrations when it starts, before the
   server listens. A failed migration stops the container. Set

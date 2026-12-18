@@ -29,6 +29,9 @@ WORKDIR /app
 ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 ENV PORT=3000
+# How long Nitro waits for in-flight requests on SIGTERM before it runs the
+# shutdown hooks (seconds). Nitro 3 defaults to 5; Nitro 2 waited 30.
+ENV SERVER_SHUTDOWN_TIMEOUT=30
 
 # Copy built application (Nitro bundles its own node_modules) and the
 # migrations that docker-entrypoint.sh applies before the server starts

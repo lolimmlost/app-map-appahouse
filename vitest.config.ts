@@ -46,7 +46,9 @@ export default defineConfig({
         "src/lib/server/**/*.ts",
         "src/lib/server/repositories/**/*.ts",
         "src/lib/validation/**/*.ts",
-        "src/lib/utils.ts",
+        // Vitest 5 reads a pattern without a wildcard as a directory, so the
+        // single file needs one.
+        "src/lib/utils*.ts",
         "src/database/**/*.ts",
       ],
       exclude: [
@@ -74,5 +76,9 @@ export default defineConfig({
 
     // Globals (if needed)
     globals: true,
+
+    // Vitest 5 clears mock call history before each test by default; keep
+    // the Vitest 4 behavior the existing tests were written for.
+    clearMocks: false,
   },
 });
