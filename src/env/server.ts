@@ -22,6 +22,37 @@ const optional = z
     .optional()
     .transform((value) => value?.trim() || undefined)
 
+/**
+ * Sentry settings. Every one is optional: with no SENTRY_DSN the server SDK
+ * never starts. Kept apart so the Sentry init can read them without the
+ * required app settings (and before the rest of the env is checked).
+ */
+export const sentryEnvShape = {
+    // Runtime. Server-side DSN; unset = Sentry off on the server.
+    SENTRY_DSN: optional,
+    // Set by Coolify to the deployed commit; used as the Sentry release.
+    SOURCE_COMMIT: optional,
+    // Build-time only, for the source map upload. No token = no upload.
+    SENTRY_AUTH_TOKEN: optional,
+    SENTRY_ORG: optional,
+    SENTRY_PROJECT: optional
+}
+
+const sentryEnvSchema = z.object({
+    NODE_ENV: optional,
+    ...sentryEnvShape
+})
+
+export type SentryEnv = z.infer<typeof sentryEnvSchema>
+
+/** Parse only the Sentry settings. Never throws: every field is optional. */
+export function parseSentryEnv(
+    raw: Record<string, string | undefined>
+): SentryEnv {
+    const result = sentryEnvSchema.safeParse(raw)
+    return result.success ? result.data : {}
+}
+
 export const serverEnvSchema = z
     .object({
         NODE_ENV: z
@@ -66,7 +97,8 @@ export const serverEnvSchema = z
         HEALTH_RUNNER_ENABLED: z
             .string()
             .optional()
-            .transform((value) => value?.trim().toLowerCase() !== "false")
+            .transform((value) => value?.trim().toLowerCase() !== "false"),
+        ...sentryEnvShape
     })
     .superRefine((env, ctx) => {
         if (

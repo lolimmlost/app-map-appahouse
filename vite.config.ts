@@ -1,4 +1,5 @@
 // import { cloudflare } from "@cloudflare/vite-plugin"
+import { sentryTanstackStart } from "@sentry/tanstackstart-react/vite"
 import tailwindcss from "@tailwindcss/vite"
 import { tanstackStart } from "@tanstack/react-start/plugin/vite"
 import viteReact from "@vitejs/plugin-react"
@@ -7,6 +8,10 @@ import { defineConfig } from "vite"
 import { envOnlyMacros } from "vite-env-only"
 import devtoolsJson from "vite-plugin-devtools-json"
 import viteTsConfigPaths from "vite-tsconfig-paths"
+import { parseSentryEnv } from "./src/env/server"
+
+/** Build-time Sentry settings (all optional; see .env.example). */
+const sentryEnv = parseSentryEnv(process.env)
 
 /**
  * Server-function modules. They are named *.server.ts here, and client code
@@ -65,7 +70,21 @@ const config = defineConfig({
             ]
         }),
         viteReact(),
-        devtoolsJson()
+        devtoolsJson(),
+        // Must stay last. Bundles instrument.server.mjs into the Nitro build
+        // and uploads source maps when SENTRY_AUTH_TOKEN is set (maps are
+        // deleted after upload, never served). Without the token the build
+        // works the same and uploads nothing.
+        sentryTanstackStart({
+            org: sentryEnv.SENTRY_ORG,
+            project: sentryEnv.SENTRY_PROJECT,
+            authToken: sentryEnv.SENTRY_AUTH_TOKEN,
+            // Release = the commit Coolify builds. Without SOURCE_COMMIT
+            // there is no release (no fallback to the local git commit).
+            release: sentryEnv.SOURCE_COMMIT
+                ? { name: sentryEnv.SOURCE_COMMIT }
+                : { inject: false, create: false, finalize: false }
+        })
     ],
     build: {
         rolldownOptions: {

@@ -17,6 +17,17 @@ COPY . .
 # as ARG and re-exported as ENV so `vite build` can read import.meta.env.*.
 ARG VITE_AUTHENTIK_ENABLED
 ENV VITE_AUTHENTIK_ENABLED=$VITE_AUTHENTIK_ENABLED
+# Browser Sentry DSN (public; unset = browser reporting off).
+ARG VITE_SENTRY_DSN
+ENV VITE_SENTRY_DSN=$VITE_SENTRY_DSN
+
+# Sentry source map upload and release (all optional). ARG only, so the token
+# is visible to `npm run build` but not saved in the image's environment.
+# SOURCE_COMMIT comes from Coolify when "Include Source Commit in Build" is on.
+ARG SENTRY_AUTH_TOKEN
+ARG SENTRY_ORG
+ARG SENTRY_PROJECT
+ARG SOURCE_COMMIT
 
 # Build the application
 RUN npm run build

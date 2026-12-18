@@ -6,6 +6,14 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- Sentry error monitoring (#67) for the server and the browser, with
+  tracing, logs and error-only session replays (text masked). Off unless
+  `SENTRY_DSN` / `VITE_SENTRY_DSN` are set. Cookies, auth headers, request
+  bodies and `token`/`key`/`api_key`/`code`/`password` query values are
+  scrubbed; redirects, not-found and 4xx errors are not reported. Source maps
+  upload only when `SENTRY_AUTH_TOKEN` is set at build time.
+
 ### Dependencies
 - TanStack Start 1.145 -> 1.170 (Router 1.171), with Vite 8, Vitest 5 and
   Nitro 3 (`nitro/vite`), which Start now requires; the Nitro 2 Vite plugin is
