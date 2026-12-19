@@ -20,6 +20,21 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   clickable cards, and reduced motion respected everywhere.
 - See `docs/design.md` for the rules.
 
+### Added
+- Sentry error monitoring (#67) for the server and the browser, with
+  tracing, logs and error-only session replays (text masked). Off unless
+  `SENTRY_DSN` / `VITE_SENTRY_DSN` are set. Cookies, auth headers, request
+  bodies and `token`/`key`/`api_key`/`code`/`password` query values are
+  scrubbed; redirects, not-found and 4xx errors are not reported. Source maps
+  upload only when `SENTRY_AUTH_TOKEN` is set at build time.
+
+### Dependencies
+- TanStack Start 1.145 -> 1.170 (Router 1.171), with Vite 8, Vitest 5 and
+  Nitro 3 (`nitro/vite`), which Start now requires; the Nitro 2 Vite plugin is
+  gone. Server functions now get TanStack's CSRF check (same-origin requests
+  only). The graceful shutdown window stays 30 s through
+  `SERVER_SHUTDOWN_TIMEOUT`.
+
 ### Database migrations
 - The Docker image now applies database migrations when it starts, before the
   server listens. A failed migration stops the container. Set
