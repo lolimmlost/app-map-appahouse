@@ -11,6 +11,7 @@
  * - PATCH /api/v1/apps/:id - Update an app
  * - DELETE /api/v1/apps/:id - Delete an app
  * - GET /api/v1/health - Get all health statuses
+ * - GET /api/v1/health/summary - Compact up/down counts + down list (for widgets)
  * - GET /api/v1/health/:appId - Get health for a specific app
  * - POST /api/v1/health/:appId/refresh - Trigger a health check
  * - GET /api/v1/categories - List categories
@@ -48,6 +49,7 @@ async function handleApiRequest(request: Request, splat: string): Promise<Respon
         "PATCH /api/v1/apps/:id",
         "DELETE /api/v1/apps/:id",
         "GET /api/v1/health",
+        "GET /api/v1/health/summary",
         "GET /api/v1/health/:appId",
         "POST /api/v1/health/:appId/refresh",
         "GET /api/v1/categories",
@@ -415,6 +417,35 @@ async function handleHealthEndpoint(
         unknown: healthStatuses.filter((h) => h.status === "unknown").length,
       },
     });
+  }
+
+  // GET /api/v1/health/summary - Compact summary for widgets.
+  // Matched before /health/:appId; app ids are UUIDs, so "summary" can't clash.
+  if (method === "GET" && appId === "summary" && !action) {
+    if (!hasScope(scopes as any, "read:health")) {
+      return errorResponse("Insufficient permissions. Required scope: read:health", 403, "FORBIDDEN");
+    }
+
+    const { buildHealthSummary, parseDownLimit } = await import("@/lib/server/health-summary.server");
+
+    const [userApps, cachedResults] = await Promise.all([
+      db.query.apps.findMany({
+        where: eq(apps.userId, userId),
+        columns: { id: true, name: true, healthCheckEnabled: true },
+      }),
+      db.query.healthCache.findMany({
+        where: eq(healthCache.userId, userId),
+        columns: { appId: true, status: true, lastChecked: true, error: true },
+      }),
+    ]);
+
+    const downLimit = parseDownLimit(new URL(request.url).searchParams.get("limit"));
+
+    return jsonResponse(
+      { data: buildHealthSummary(userApps, cachedResults, { downLimit }) },
+      200,
+      { "Cache-Control": "no-store" }
+    );
   }
 
   // GET /api/v1/health/:appId - Get health for a specific app

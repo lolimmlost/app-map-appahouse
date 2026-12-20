@@ -1,0 +1,19 @@
+{
+    "name": "app-map-mobile",
+    "version": "0.0.0",
+    "private": true,
+    "description": "Capacitor iOS shell + Home Screen widget for App Map. Separate from the web app's package.json on purpose.",
+    "scripts": {
+        "cap:add": "cap add ios",
+        "cap:sync": "cap sync ios",
+        "cap:open": "cap open ios"
+    },
+    "dependencies": {
+        "@capacitor/core": "^9.2.0",
+        "@capacitor/ios": "^9.2.0"
+    },
+    "devDependencies": {
+        "@capacitor/cli": "^9.2.0",
+        "typescript": "^5.9.3"
+    }
+}
