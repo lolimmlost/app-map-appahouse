@@ -1,5 +1,7 @@
 {
     "include": ["**/*.ts", "**/*.tsx"],
+    // mobile/ is a separate package (Capacitor + iOS), with its own tooling.
+    "exclude": ["node_modules", "mobile"],
     "compilerOptions": {
         "target": "ES2022",
         "jsx": "react-jsx",

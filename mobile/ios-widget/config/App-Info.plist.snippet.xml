@@ -1,0 +1,13 @@
+<!-- Merge into ios/App/App/Info.plist, inside the top-level <dict>.
+     Registers appmap:// so the widget's taps open the app. -->
+<key>CFBundleURLTypes</key>
+<array>
+	<dict>
+		<key>CFBundleURLName</key>
+		<string>com.appahouse.appmap</string>
+		<key>CFBundleURLSchemes</key>
+		<array>
+			<string>appmap</string>
+		</array>
+	</dict>
+</array>

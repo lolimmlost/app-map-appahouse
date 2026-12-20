@@ -1,0 +1,15 @@
+<!-- Xcode's Widget Extension template already writes this into the
+     extension's Info.plist. Listed only so you can check it is there. -->
+<key>NSExtension</key>
+<dict>
+	<key>NSExtensionPointIdentifier</key>
+	<string>com.apple.widgetkit-extension</string>
+</dict>
+<!-- Only if the server is plain http on the LAN (not recommended):
+<key>NSAppTransportSecurity</key>
+<dict>
+	<key>NSAllowsLocalNetworking</key>
+	<true/>
+</dict>
+     The widget then also needs the phone on the same network, and
+     NSLocalNetworkUsageDescription in the app. -->
