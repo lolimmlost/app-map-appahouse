@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 # Build stage
 FROM node:22-alpine AS builder
 
@@ -24,13 +25,17 @@ ENV VITE_SENTRY_DSN=$VITE_SENTRY_DSN
 # Sentry source map upload and release (all optional). ARG only, so the token
 # is visible to `npm run build` but not saved in the image's environment.
 # SOURCE_COMMIT comes from Coolify when "Include Source Commit in Build" is on.
-ARG SENTRY_AUTH_TOKEN
 ARG SENTRY_ORG
 ARG SENTRY_PROJECT
 ARG SOURCE_COMMIT
 
 # Build the application
-RUN npm run build
+# SENTRY_AUTH_TOKEN comes in as a BuildKit secret, never an ARG or ENV: it
+# exists only while this RUN runs and is in no layer and no build history.
+#   docker build --secret id=SENTRY_AUTH_TOKEN,env=SENTRY_AUTH_TOKEN .
+# On Coolify, turn on "Use Docker Build Secrets" for the build variables.
+RUN --mount=type=secret,id=SENTRY_AUTH_TOKEN,env=SENTRY_AUTH_TOKEN \
+    npm run build
 
 # Production stage
 FROM node:22-alpine AS runner

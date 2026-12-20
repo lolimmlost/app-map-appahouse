@@ -6,6 +6,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Security
+- `SENTRY_AUTH_TOKEN` reaches the Docker build as a BuildKit secret instead of a build arg, so it no longer lands in the build stage's history. On Coolify this needs "Use Docker Build Secrets"; rotate any token used before this change.
+
 ### Added
 - Sentry error monitoring (#67) for the server and the browser, with
   tracing, logs and error-only session replays (text masked). Off unless
