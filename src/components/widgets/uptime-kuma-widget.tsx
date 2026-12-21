@@ -196,7 +196,7 @@ export function UptimeKumaWidget({ widget, onEdit, onDelete, onResize }: UptimeK
           <div
             key={i}
             className={cn(
-              "flex-1 h-full rounded-[2px] min-w-[3px] max-w-[6px] transition-all",
+              "flex-1 h-full rounded-[2px] min-w-[3px] max-w-[6px] transition-colors",
               hb.status === 1 && "bg-success",
               hb.status === 0 && "bg-error",
               hb.status === 2 && "bg-warning",
