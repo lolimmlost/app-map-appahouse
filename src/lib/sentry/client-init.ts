@@ -5,7 +5,11 @@
  * each page when SOURCE_COMMIT was set at build time.
  */
 import * as Sentry from "@sentry/tanstackstart-react"
-import { sharedSentryOptions } from "./scrub"
+import {
+    scrubRecordingEvent,
+    scrubReplayEvent,
+    sharedSentryOptions
+} from "./scrub"
 
 export function initClientSentry(
     dsn: string | undefined = import.meta.env.VITE_SENTRY_DSN,
@@ -23,10 +27,17 @@ export function initClientSentry(
         environment: mode,
         ...sharedSentryOptions(mode === "production"),
         // Replays only for sessions that hit an error, with Sentry's default
-        // masking (all text and inputs masked, media blocked).
-        integrations: [Sentry.replayIntegration()],
+        // masking (all text and inputs masked, media blocked). Their URLs are
+        // scrubbed like everything else.
+        integrations: [
+            Sentry.replayIntegration({
+                beforeAddRecordingEvent: scrubRecordingEvent
+            })
+        ],
         replaysSessionSampleRate: 0,
         replaysOnErrorSampleRate: 1.0
     })
+    // Replay events skip beforeSend; this scrubs the page URLs they carry.
+    Sentry.getGlobalScope().addEventProcessor(scrubReplayEvent)
     return true
 }

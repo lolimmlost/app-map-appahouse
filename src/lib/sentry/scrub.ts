@@ -96,6 +96,60 @@ function scrubData<T extends Record<string, unknown>>(data: T): T {
     return scrubbed as T
 }
 
+function scrubDeep(value: unknown, depth = 0): unknown {
+    if (typeof value === "string") {
+        return scrubUrl(value)
+    }
+    if (depth > 6 || value === null || typeof value !== "object") {
+        return value
+    }
+    if (Array.isArray(value)) {
+        return value.map((item) => scrubDeep(item, depth + 1))
+    }
+    return Object.fromEntries(
+        Object.entries(value).map(([key, item]) => [
+            key,
+            scrubDeep(item, depth + 1)
+        ])
+    )
+}
+
+// rrweb event types that hold URLs outside the page's DOM: 4 is the page meta
+// (its href), 5 holds Replay's own navigation, resource and fetch entries.
+const REPLAY_URL_EVENT_TYPES = new Set([4, 5])
+
+/**
+ * Session Replay's beforeAddRecordingEvent. Replay records page and request
+ * URLs without going through beforeSend or beforeBreadcrumb, so a secret
+ * query value in a URL would reach the recording. Replay masks the page's
+ * text itself.
+ */
+export function scrubRecordingEvent<
+    R extends { type?: number; data?: unknown }
+>(event: R): R {
+    if (REPLAY_URL_EVENT_TYPES.has(event.type ?? -1) && event.data) {
+        return { ...event, data: scrubDeep(event.data) }
+    }
+    return event
+}
+
+/**
+ * Event processor for replay events, which skip beforeSend: scrubs the page
+ * URLs a replay visited, and the rest as scrubEvent does.
+ */
+export function scrubReplayEvent<T extends Event>(event: T): T {
+    if (event.type !== "replay_event") {
+        return event
+    }
+    const replay = event as T & { urls?: unknown }
+    if (Array.isArray(replay.urls)) {
+        replay.urls = replay.urls.map((url) =>
+            typeof url === "string" ? scrubUrl(url) : url
+        )
+    }
+    return scrubEvent(replay)
+}
+
 /** Redacts secret query values in a breadcrumb's URLs and message. */
 export function scrubBreadcrumb(breadcrumb: Breadcrumb): Breadcrumb {
     const scrubbed = { ...breadcrumb }
