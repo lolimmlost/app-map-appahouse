@@ -30,12 +30,13 @@ ARG SENTRY_PROJECT
 ARG SOURCE_COMMIT
 
 # Build the application
-# SENTRY_AUTH_TOKEN comes in as a BuildKit secret, never an ARG or ENV: it
-# exists only while this RUN runs and is in no layer and no build history.
-#   docker build --secret id=SENTRY_AUTH_TOKEN,env=SENTRY_AUTH_TOKEN .
-# On Coolify, turn on "Use Docker Build Secrets" for the build variables.
-RUN --mount=type=secret,id=SENTRY_AUTH_TOKEN,env=SENTRY_AUTH_TOKEN \
-    npm run build
+# SENTRY_AUTH_TOKEN is never an ARG or ENV here. On Coolify, turn on "Use
+# Docker Build Secrets": Coolify then passes every build variable, the token
+# included, as a BuildKit secret mounted on each RUN, so it exists only while
+# the RUN runs and is in no layer and no build history. This RUN has no secret
+# mount of its own on purpose: Coolify skips a RUN that has one, which would
+# leave VITE_SENTRY_DSN and the other build variables empty.
+RUN npm run build
 
 # Production stage
 FROM node:22-alpine AS runner
