@@ -79,14 +79,15 @@ describe("initClientSentry", () => {
         expect(sentry.init).not.toHaveBeenCalled()
     })
 
-    it("records replays only for sessions with an error", () => {
+    it("starts Sentry without Session Replay", () => {
         expect(initClientSentry(DSN, "development")).toBe(true)
         expect(initOptions()).toMatchObject({
             environment: "development",
-            tracesSampleRate: 1.0,
-            replaysSessionSampleRate: 0,
-            replaysOnErrorSampleRate: 1.0
+            tracesSampleRate: 1.0
         })
+        expect(initOptions()).not.toHaveProperty("integrations")
+        expect(initOptions()).not.toHaveProperty("replaysOnErrorSampleRate")
+        expect(sentry.replayIntegration).not.toHaveBeenCalled()
     })
 })
 
