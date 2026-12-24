@@ -6,6 +6,11 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Security
+- `SENTRY_AUTH_TOKEN` reaches the Docker build as a BuildKit secret instead of a build arg, so it no longer lands in the build stage's history. On Coolify this needs "Use Docker Build Secrets"; rotate any token used before this change.
+- Session Replay URLs are scrubbed too. Replay recorded page and request URLs (and the list of pages a replay visited) without going through `beforeSend`, so a secret query value or an email in a URL could reach a recording.
+- Session Replay is off. A recording opens with the page address as it is, and Sentry has no hook to scrub that part, so an email or token in a URL could still reach it. Errors and traces still go to Sentry, scrubbed.
+
 ### Added
 - Sentry error monitoring (#67) for the server and the browser, with
   tracing, logs and error-only session replays (text masked). Off unless

@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 const sentry = vi.hoisted(() => ({
     init: vi.fn((_options: Record<string, unknown>) => undefined),
     isInitialized: vi.fn(() => false),
-    replayIntegration: vi.fn(() => ({ name: "Replay" }))
+    replayIntegration: vi.fn(() => ({ name: "Replay" })),
+    getGlobalScope: vi.fn(() => ({ addEventProcessor: vi.fn() }))
 }))
 
 vi.mock("@sentry/tanstackstart-react", () => sentry)
@@ -15,6 +16,8 @@ import {
     isExpectedError,
     scrubBreadcrumb,
     scrubEvent,
+    scrubRecordingEvent,
+    scrubReplayEvent,
     scrubUrl,
     sharedSentryOptions
 } from "@/lib/sentry/scrub"
@@ -76,14 +79,15 @@ describe("initClientSentry", () => {
         expect(sentry.init).not.toHaveBeenCalled()
     })
 
-    it("records replays only for sessions with an error", () => {
+    it("starts Sentry without Session Replay", () => {
         expect(initClientSentry(DSN, "development")).toBe(true)
         expect(initOptions()).toMatchObject({
             environment: "development",
-            tracesSampleRate: 1.0,
-            replaysSessionSampleRate: 0,
-            replaysOnErrorSampleRate: 1.0
+            tracesSampleRate: 1.0
         })
+        expect(initOptions()).not.toHaveProperty("integrations")
+        expect(initOptions()).not.toHaveProperty("replaysOnErrorSampleRate")
+        expect(sentry.replayIntegration).not.toHaveBeenCalled()
     })
 })
 
@@ -222,5 +226,57 @@ describe("expected errors", () => {
     it("samples 10% of traces in production and all in development", () => {
         expect(sharedSentryOptions(true).tracesSampleRate).toBe(0.1)
         expect(sharedSentryOptions(false).tracesSampleRate).toBe(1.0)
+    })
+})
+
+describe("Session Replay scrubbing", () => {
+    it("scrubs URLs in Replay's own navigation and meta entries", () => {
+        const nav = scrubRecordingEvent({
+            type: 5,
+            data: {
+                tag: "performanceSpan",
+                payload: {
+                    description: "/reset?token=t1",
+                    data: { previous: "/cb?code=c1" }
+                }
+            }
+        })
+        expect(nav.data).toEqual({
+            tag: "performanceSpan",
+            payload: {
+                description: "/reset?token=[Filtered]",
+                data: { previous: "/cb?code=[Filtered]" }
+            }
+        })
+        const meta = scrubRecordingEvent({
+            type: 4,
+            data: { href: "https://a.test/x?token=t1", width: 1 }
+        })
+        expect(meta.data).toEqual({
+            href: "https://a.test/x?token=[Filtered]",
+            width: 1
+        })
+    })
+
+    it("leaves DOM snapshots to Replay's own masking", () => {
+        const snapshot = {
+            type: 2,
+            data: { node: { textContent: "/x?token=t1" } }
+        }
+        expect(scrubRecordingEvent(snapshot)).toBe(snapshot)
+    })
+
+    it("scrubs a replay event's page URLs and ignores other events", () => {
+        const replay = scrubReplayEvent({
+            type: "replay_event",
+            urls: ["https://a.test/x?token=t1", "/ok"]
+        } as unknown as Event) as Event & { urls: string[] }
+        expect(replay.urls).toEqual([
+            "https://a.test/x?token=[Filtered]",
+            "/ok"
+        ])
+        const error = { message: "/x?token=t1" } as Event
+        expect(scrubReplayEvent(error)).toBe(error)
+        expect(error.message).toBe("/x?token=t1")
     })
 })

@@ -21,12 +21,10 @@ export function initClientSentry(
     Sentry.init({
         dsn: trimmed,
         environment: mode,
-        ...sharedSentryOptions(mode === "production"),
-        // Replays only for sessions that hit an error, with Sentry's default
-        // masking (all text and inputs masked, media blocked).
-        integrations: [Sentry.replayIntegration()],
-        replaysSessionSampleRate: 0,
-        replaysOnErrorSampleRate: 1.0
+        // No Session Replay: a recording opens with the page address as it
+        // is, and Sentry gives no hook to scrub that part, so an email or
+        // token in a URL would reach it.
+        ...sharedSentryOptions(mode === "production")
     })
     return true
 }
