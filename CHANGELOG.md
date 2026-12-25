@@ -6,6 +6,9 @@ to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+- The production build failed to start its database client (`Cannot find module 'pg-types'`): `pg` is now traced into `.output/server/node_modules` instead of bundled. CI now starts the built server from an empty folder, so a missing module fails the PR instead of production.
+
 ### Added
 - Sentry error monitoring (#67) for the server and the browser, with
   tracing, logs and error-only session replays (text masked). Off unless
