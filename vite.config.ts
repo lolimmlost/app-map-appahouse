@@ -64,6 +64,11 @@ const config = defineConfig({
         }),
         nitro({
             preset: "node-server",
+            // pg loads pg-types (and its other deps) with a runtime require()
+            // that the bundle can't resolve: the image has no node_modules.
+            // Tracing pg keeps it out of the bundle and copies it, with its
+            // dependencies, into .output/server/node_modules.
+            traceDeps: ["pg"],
             plugins: [
                 "./server/plugins/shutdown.ts",
                 "./server/plugins/startup.ts"

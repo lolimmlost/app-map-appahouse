@@ -33,6 +33,8 @@ jobs:
         run: npx vitest run tests/unit
       - name: Build
         run: npm run build
+      - name: Start the built server without node_modules
+        run: bash scripts/ci/smoke-built-server.sh
 
   audit:
     name: Dependency audit
